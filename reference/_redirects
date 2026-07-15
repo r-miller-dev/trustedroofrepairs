@@ -1,0 +1,11 @@
+# Canonical path redirects
+/index.html                /                         301!
+/blog/index.html           /blog/                    301!
+/locations/index.html      /locations/               301!
+/thank-you/               /thank-you.html           301
+
+# Legacy/old URL redirects
+/chimneys.html             /chimney-repairs.html     301
+
+# Force canonical domain (set this as Netlify primary domain too)
+https://www.trustedroofrepairs.uk/*    https://trustedroofrepairs.uk/:splat    301!

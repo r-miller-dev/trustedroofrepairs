@@ -1,0 +1,1 @@
+window.TRUSTED_GA4_ID = 'G-WYY6T9CCRT';

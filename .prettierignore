@@ -1,0 +1,10 @@
+# reference/ is read-only source material from the old live site.
+# Never reformat it — it is evidence, not code we own.
+reference/
+
+.next/
+node_modules/
+out/
+build/
+public/images/
+*.md

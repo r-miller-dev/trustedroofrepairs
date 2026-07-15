@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "colne",
+    "name": "Colne",
+    "postcode": "BB8",
+    "intro": "Fast, local roof repair callouts across Colne for small jobs that need sorting quickly.",
+    "areas": ["Cotton Tree", "Vivary Way", "Keighley Road", "Barrowford Road"]
+  },
+  {
+    "slug": "nelson",
+    "name": "Nelson",
+    "postcode": "BB9",
+    "intro": "Friendly roof and gutter repair services for Nelson homes, with no minimum job size.",
+    "areas": ["Marsden Park", "Walverden", "Southfield", "Bradley"]
+  },
+  {
+    "slug": "barrowford",
+    "name": "Barrowford",
+    "postcode": "BB9",
+    "intro": "Targeted small roof fixes and gutter maintenance for Barrowford properties.",
+    "areas": ["Higherford", "Newbridge", "Halstead Lane", "Pasture Lane"]
+  },
+  {
+    "slug": "brierfield",
+    "name": "Brierfield",
+    "postcode": "BB9",
+    "intro": "Affordable small roof repair support across Brierfield and nearby estates.",
+    "areas": ["Lomeshaye", "Reedley", "Swan Lane", "Burnley Road"]
+  },
+  {
+    "slug": "foulridge",
+    "name": "Foulridge",
+    "postcode": "BB8",
+    "intro": "Local roof repair help in Foulridge for leaks, slipped tiles and gutters.",
+    "areas": ["Skipton Road", "Whitemoor", "Kelbrook Road", "Towngate"]
+  },
+  {
+    "slug": "trawden",
+    "name": "Trawden",
+    "postcode": "BB8",
+    "intro": "Small roof and chimney maintenance in Trawden with clear quotes and tidy workmanship.",
+    "areas": ["Winewall", "Lanehouse", "Church Street", "Keighley Road"]
+  }
+]
