@@ -1,4 +1,4 @@
-import { services } from "@/data/services";
+import { listedServices } from "@/data/services";
 import { ServiceCard } from "@/components/ui/Card";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
@@ -30,7 +30,7 @@ export function ServicesGrid() {
         />
 
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-6">
-          {services.map((service, i) => (
+          {listedServices.map((service, i) => (
             <li
               key={service.id}
               className={i < 3 ? "lg:col-span-2" : "lg:col-span-3"}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { AccentName } from "@/lib/design-tokens";
-import type { Service } from "@/data/services";
+import type { ListedService } from "@/data/services";
 import { ArrowRightIcon, StarIcon } from "@/components/ui/icons";
 
 /**
@@ -63,7 +63,10 @@ export function ServiceCard({
   service,
   className,
 }: {
-  service: Service;
+  // ListedService, not Service: a card needs a title, body, icon and accent, and
+  // an unlisted service has none of them. The type makes that a compile error
+  // rather than a blank card.
+  service: ListedService;
   className?: string;
 }) {
   const { title, description, href, accent, icon: Icon } = service;

@@ -9,6 +9,10 @@
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
+    // Node runs scripts/*.ts directly by stripping types, and that requires the
+    // import specifier to carry the real .ts extension. Safe alongside noEmit:
+    // nothing here is compiled, so no emitted import can be left dangling.
+    "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "react-jsx",

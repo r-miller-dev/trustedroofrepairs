@@ -122,13 +122,27 @@ bottom of this file after each stage (§10 prompts) is completed and reviewed.
   | Tier | Towns/parishes | Approx. distance |
   |---|---|---|
   | 1 (0–5 mi) | Colne, Nelson, Barrowford, Trawden Forest, Laneshaw Bridge, Foulridge | 0–5 miles |
-  | 2 (5–12 mi) | Brierfield, Earby, Barnoldswick, Kelbrook and Sough, Salterforth, Blacko, Higham-with-West Close Booth, Goldshaw Booth, Barley-with-Wheatley Booth, Skipton (N. Yorks), Haworth, Cross Roads and Stanbury (W. Yorks), Oxenhope (W. Yorks) | 5–12 miles |
-  | 3 (12–20 mi) | Reedley Hallows, Roughlee Booth, Old Laund Booth, Bracewell and Brogden, Newchurch-in-Pendle, Gargrave (N. Yorks), Cross Hills/Glusburn (N. Yorks), Keighley (W. Yorks), Silsden (W. Yorks), Steeton with Eastburn (W. Yorks), Cullingworth (W. Yorks) | 12–20 miles |
+  | 2 (5–12 mi) | Brierfield, Earby, Barnoldswick, Kelbrook and Sough, Salterforth, Blacko, Higham-with-West Close Booth, Goldshaw Booth, Barley-with-Wheatley Booth, Skipton (N. Yorks), Haworth, Cross Roads and Stanbury (W. Yorks), Oxenhope (W. Yorks), Clitheroe | 5–12 miles |
+  | 3 (12–20 mi) | Reedley Hallows, Roughlee Booth, Old Laund Booth, Bracewell and Brogden, Newchurch-in-Pendle, Gargrave (N. Yorks), Cross Hills/Glusburn (N. Yorks), Keighley (W. Yorks), Silsden (W. Yorks), Steeton with Eastburn (W. Yorks), Cullingworth (W. Yorks), Preston | 12–20 miles |
+  | 4 (20–40 mi) — **"Extended Reach" tier, different copy tone** | Blackpool | ~38 miles |
 
-  This is a small-jobs roofer, so distances stay realistic — no 20+ mile callouts
+  This is a small-jobs roofer, so Tiers 1–3 stay realistic — no 20+ mile callouts
   for a gutter clean. Keighley itself is a genuinely large town (pop. ~56,000) so
   it's worth a proper Tier 3 page even at the edge of range, given the search
-  volume it likely carries. **Flag this table for client sign-off before Prompt 5.**
+  volume it likely carries.
+
+  **Tier 4 is structurally different, not just further away.** Real work has
+  happened in Blackpool (confirmed via the gallery photo intake), but at ~38 miles
+  it contradicts the "your local small-jobs roofer" framing that Tiers 1–3 use —
+  the client has explicitly said current focus is smaller local jobs, with the
+  wider-reach photos serving as capability proof rather than a signal of active
+  local service. **Tier 4 pages should be copy-differentiated**: not "your local
+  roofer in Blackpool," but something like "we've completed roofing projects in
+  Blackpool — get in touch to discuss larger jobs," genuinely reflecting that
+  it's project-based reach, not routine local coverage. This keeps the page
+  honest (real work happened there, worth ranking for) without implying same-day
+  local service the business isn't positioning itself to offer. **Flag this whole
+  table for final client sign-off before Prompt 5.**
 - Real per-town landmark/district detail for the `getLocalIntro()` copy must be
   genuinely researched per town (not invented) — this is Claude Code work during
   Prompt 5, sourced from real local knowledge (Wikipedia, council sites), not
@@ -220,11 +234,9 @@ component library instead of ad-hoc Tailwind classes repeated per section.
 
 Homepage, 4–5 service pages, Contact, Gallery, Reviews, About — per template shape.
 Match current site's section order on the homepage (hero → services grid → trust
-section/testimonials → promise/USPs → areas covered → CTA band → SEO footer hub)
-since that structure is working content-wise; just needs technical regeneration.
-The old site's blog teaser sat between areas covered and the CTA band; it is
-dropped, per the client's confirmed cut of Blog from scope entirely (see Stage 3
-changelog). Nothing replaces it — the sections either side simply meet.
+section/testimonials → promise/USPs → areas covered → blog teaser → CTA band →
+SEO footer hub) since that structure is working content-wise; just needs technical
+regeneration.
 
 ## 5. Image pipeline
 
@@ -257,7 +269,7 @@ intro copy per town (not spun), `/areas` hub reachable in one click from every t
 | 0 | Discovery | This document — mostly done; open TODOs listed below |
 | 1 | Scaffold | Next.js + Tailwind project, GitHub repo |
 | 2 | Design system | Refined tokens from existing brand colours, `/style-guide` |
-| 3 | Core pages | Home, Services, About, Contact, Gallery |
+| 3 | Core pages + Gallery | Home, real photo gallery (per-job, from client's own photos), Services, About, Contact |
 | 4 | Local SEO engine | `data/parishes.ts` (Pendle + Craven), `/areas/[slug]`, `/areas` hub |
 | 5 | SEO infrastructure | Metadata, JSON-LD, sitemap, robots |
 | 6 | Forms + integrations | Web3Forms contact form, click-to-call, map |
@@ -274,9 +286,11 @@ intro copy per town (not spun), `/areas` hub reachable in one click from every t
 /broken-tiles/             → Slipped & Broken Tile Repairs
 /roof-leaks/                → Small Roof Leak Repairs
 /chimney-repairs/          → Chimney & Flashing Repairs
+/cherry-picker-hire/       → Operated Cherry Picker Hire (separate business line)
 /areas/                    → Hub page listing all covered towns
 /areas/[slug]/             → Pendle + Craven town pages (see geography table)
-/gallery/
+/gallery/                  → Gallery hub (one tile per job)
+/gallery/[job-slug]/       → All photos for one job
 /reviews/
 /faq/
 /about/
@@ -391,6 +405,122 @@ order from the current live site (refining execution, not the structure):
 Fully responsive, mobile-first, semantic HTML, accessible markup.
 ```
 
+### Prompt 3b — Gallery photo processing (review before wiring in)
+```
+I've created gallery-intake/ at the project root with one subfolder per job (e.g.
+gallery-intake/chimney-repair-barnoldswick/), each containing several photos taken
+on a phone (likely HEIC format, unsorted filenames like IMG_4471.jpg). Add
+gallery-intake/ to .gitignore — it's a working/intake folder, raw originals
+shouldn't be committed as-is.
+
+Write a script (scripts/process-gallery-photos.ts) that, for each subfolder:
+1. Reads all image files (jpg/jpeg/png/heic/heif)
+2. Converts any HEIC/HEIF to JPEG
+3. Sorts photos by EXIF DateTimeOriginal where available, falling back to file
+   modified time if EXIF is missing — do NOT sort alphabetically by original
+   filename, phone filenames don't reflect shoot order
+4. Strips ALL EXIF metadata, especially GPS coordinates, before any output is
+   written — these are photos taken at customers' homes, and embedded location
+   data must not end up in a published image file
+5. Renames files sequentially based on the folder's slug: {folder-slug}-1.jpg,
+   {folder-slug}-2.jpg, etc., in the sorted order from step 3
+6. Resizes/compresses for web (max width 1920px), same approach as the legacy
+   image pipeline used for the old site's photos
+7. Outputs to public/images/gallery/{folder-slug}/
+
+Then parse each folder slug to detect a service and a town:
+- Service keywords to match: gutter/guttering → "gutters", tile/tiles/slate →
+  "broken-tiles", leak → "roof-leaks", chimney/flashing → "chimney-repairs",
+  health/inspection → "general" (no dedicated page, use the /services overview)
+- Town: match against the slugs in data/parishes.ts (try the longest matching
+  substring first, since some town names are multi-word, e.g. "Cross Hills")
+- If either doesn't match cleanly, don't guess — leave it unmatched and flag it in
+  your output for me to resolve manually
+
+Generate data/gallery.ts: a typed array of job entries, each with slug, title
+(derived from the folder name, Title Case), matchedService (slug or null),
+matchedTown (slug or null), coverImage (first photo in sorted order), and images
+(array of {src, alt}). Auto-generate alt text as "{service label} in {town label},
+photo {n}" where both are matched, or a generic fallback like "Roofing work,
+photo {n}" where they're not — I'll want to write real captions eventually, but
+this is fine to ship with for now.
+
+Don't build any pages yet. Just get me the processed images, gallery.ts, and a
+summary of which folders matched cleanly vs which need manual attention. I want to
+review the data before anything gets wired into routes.
+```
+
+### Prompt 3c — Gallery pages (run after reviewing Prompt 3b's output)
+```
+Build the gallery routes from data/gallery.ts:
+- app/(marketing)/gallery/page.tsx — hub page, one tile per job (cover image +
+  title), grid layout matching the design system, using the frontend-design skill
+  for the actual layout/composition
+- app/(marketing)/gallery/[slug]/page.tsx — full photo set for that job, using
+  generateStaticParams, with generateMetadata producing a unique title/description
+  per page from the job's title/matched service/matched town
+- Add ImageObject/ImageGallery JSON-LD to each job page
+- Add gallery images to sitemap.ts as image entries alongside the page URLs, not
+  just the page URLs themselves
+
+Confirm the Gallery nav item now resolves to a real page instead of 404.
+
+Note for later: any job with a matchedTown or matchedService should get
+cross-linked onto that town's /areas/[slug] page and that service's page once
+Prompts 4/5 run (already noted in those prompts) — nothing to do here if those
+routes don't exist yet.
+```
+
+### Prompt 3b-2 — Cap images and confirm portfolio framing
+```
+Re-run scripts/process-gallery-photos.ts with a cap of 12 images per job folder
+(select evenly across the sorted/chronological order, not just the first 12, so
+the cap doesn't accidentally drop the start or end of a job). Regenerate
+data/gallery.ts.
+
+Also fix a small inconsistency: the health/inspection → "general" service mapping
+should be health-checks to match the id already used in services.ts (moot today
+since nothing matched it, but worth fixing before it does).
+
+Confirm the resulting repo size is back to something reasonable before we move to
+Prompt 3c.
+```
+
+### Prompt 3c — Gallery pages (run after reviewing Prompt 3b-2's output)
+```
+Build the gallery routes from data/gallery.ts. Important framing: this gallery is
+a portfolio proving capability, not a strict list of the 4 core services the site
+offers — the client's current focus is smaller local jobs, but these photos (from
+the last year, including larger/commercial work) exist to build customer
+confidence ("look what we're capable of"), not to imply those are now the core
+offering. So:
+- The gallery hub shows ALL job folders from data/gallery.ts, not just ones with a
+  matchedService — don't filter out unmatched jobs, they're still real proof of
+  quality
+- Add a short intro line to the gallery hub along these lines: real work,
+  genuinely completed by this business, shown as evidence of capability — you
+  write the actual copy, keep it in the site's established friendly tone, but the
+  intent is "see the quality of work we do" not "these are all our services"
+- app/(marketing)/gallery/page.tsx — hub page, one tile per job (cover image +
+  title), grid layout matching the design system, using the frontend-design skill
+  for the actual layout/composition
+- app/(marketing)/gallery/[slug]/page.tsx — full photo set for that job, using
+  generateStaticParams, with generateMetadata producing a unique title/description
+  per page from the job's title/matched service/matched town
+- Add ImageObject/ImageGallery JSON-LD to each job page
+- Add gallery images to sitemap.ts as image entries alongside the page URLs, not
+  just the page URLs themselves
+
+Confirm the Gallery nav item now resolves to a real page instead of 404.
+
+Note for later: only jobs with a matchedTown or matchedService should get
+cross-linked onto that town's /areas/[slug] page or that service's page once
+Prompts 4/5 run (already noted in those prompts) — the gallery hub itself stays
+inclusive of everything, but the targeted cross-links stay precise, don't put a
+conservatory-roof photo on the gutter-cleaning service page just because both
+exist.
+```
+
 ### Prompt 4 — Service pages
 ```
 Create service pages under app/(marketing)/services/ for:
@@ -411,31 +541,58 @@ English, practical and confidence-inspiring, matching the site's existing friend
 Also add a /services overview page covering all 4, plus "General Roof Health
 Checks" as a described offering (storm-damage checks, photos, honest advice) —
 this doesn't need to be its own dedicated page unless the client asks for one.
+
+If data/gallery.ts exists by the time you run this (built separately from real
+client photos), pull any entries with a matchedService matching this page's slug
+and surface them in the "before/after or example photo section" as real evidence,
+linking through to the full job gallery at /gallery/[slug]. If it doesn't exist
+yet, use placeholder photo treatment as normal — this isn't a blocker.
 ```
 
 ### Prompt 5 — Local SEO parish/town page engine
 ```
 Create data/parishes.ts exporting a typed array of objects, one per town/parish,
-with fields: slug, name, district, tier (1, 2, or 3), nearbyLandmarks (string
-array, genuinely researched per town — not invented), distanceFromBaseMiles
-(number, approximate from Colne).
+with fields: slug, name, district, tier (1, 2, 3, or 4), copyTone ("local" for
+tiers 1–3, "extendedReach" for tier 4 — see below), nearbyLandmarks (string array,
+genuinely researched per town — not invented), distanceFromBaseMiles (number,
+approximate from Colne).
+
+Note: gallery photo processing (an earlier stage) used a placeholder
+data/locations.ts for matching since this file didn't exist yet — once you build
+the real data/parishes.ts here, re-run the gallery matching step against it and
+resolve the town nulls that are genuinely covered by this list (some may now
+match: Keighley, Skipton, and Clitheroe are all in the list below).
 
 Populate it with this list (confirm with me before treating as final — this
 corrects an earlier brief that mistakenly referenced the full West Yorkshire
 parishes list; the business is actually in the Borough of Pendle, Lancashire,
 with Craven, North Yorkshire and the western edge of the Bradford district, West
-Yorkshire as its deliberately-included neighbours across the county border):
+Yorkshire as its deliberately-included neighbours across the county border, plus
+a small extended-reach tier where real project work has happened):
 
 Tier 1 (0–5 miles): Colne, Nelson, Barrowford, Trawden Forest, Laneshaw Bridge,
 Foulridge
 
 Tier 2 (5–12 miles): Brierfield, Earby, Barnoldswick, Kelbrook and Sough,
 Salterforth, Blacko, Higham-with-West Close Booth, Goldshaw Booth,
-Barley-with-Wheatley Booth, Skipton, Haworth Cross Roads and Stanbury, Oxenhope
+Barley-with-Wheatley Booth, Skipton, Haworth Cross Roads and Stanbury, Oxenhope,
+Clitheroe
 
 Tier 3 (12–20 miles): Reedley Hallows, Roughlee Booth, Old Laund Booth, Bracewell
 and Brogden, Newchurch-in-Pendle, Gargrave, Cross Hills/Glusburn, Keighley,
-Silsden, Steeton with Eastburn, Cullingworth
+Silsden, Steeton with Eastburn, Cullingworth, Preston
+
+Tier 4 — Extended Reach (20–40 miles): Blackpool
+
+Tiers 1–3 use "local" copy tone: "your local roofer in {town}," same-day/quick-job
+framing. **Tier 4 is different and must read differently** — real work has
+happened there (confirmed via client photos) but it's project-based reach, not
+routine local coverage, and the client's current focus is smaller local jobs.
+Tier 4 page copy should read like "we've completed roofing projects in Blackpool —
+get in touch to discuss larger jobs," not "your local Blackpool roofer." Don't
+apply the same intro template used for Tiers 1–3 to Tier 4 without adjusting the
+framing — genuinely write it differently, this isn't just a distance number
+increasing.
 
 Then build a dynamic route at app/(marketing)/areas/[slug]/page.tsx that:
 - Uses generateStaticParams to pre-render a page for every entry
@@ -446,6 +603,12 @@ Then build a dynamic route at app/(marketing)/areas/[slug]/page.tsx that:
   project photo, an embedded Google Map centred on the town, a reviews snippet,
   and the standard CTA
 - Includes JSON-LD (Service + LocalBusiness with areaServed) in the page head
+- If data/gallery.ts exists with any entries whose matchedTown equals this town's
+  slug, use one of those real photos (with a link through to /gallery/[slug]) as
+  the "project photo" instead of a generic/placeholder one — genuine local
+  evidence beats a stock image on exactly the pages built to prove local presence.
+  If none exist for a given town, fall back to whatever generic treatment you'd
+  otherwise use — this isn't a blocker.
 
 Build /areas/page.tsx as a hub page listing all towns grouped by tier, each
 linking to its town page — every town page must be reachable in one click.
@@ -494,18 +657,18 @@ metadata icons.
 
 ### Prompt 8 — Image migration
 ```
-Copy the 13 images from reference/ (already descriptively named, no mapping needed)
-into public/images/legacy-raw/. Write a script (scripts/process-legacy-images.ts)
-that optimizes and resizes them for web (max width 1920px, compressed) and outputs
-to public/images/ — pay particular attention to background.png (1.9 MB, used as
-the hero backdrop on every page in the old site) and background2.png (1.3 MB),
-both currently unoptimized. Leave .DS_Store behind, don't copy it.
+Copy the 13 images from reference/ (already descriptively named, no mapping
+needed) into public/images/legacy-raw/ — EXCLUDING background.png and
+background2.png, which are already confirmed to carry fabricated trust claims
+(fake Trustpilot badge, invented "20+ Years Experience") rasterised into the
+pixels; these must never be migrated, already handled during Stage 3.
 
-Before treating the homepage hero photo (workman in a blue hard hat, arms crossed)
-as a real trust-signal photo, check reference/ for any source/provenance info on
-it — if it's stock rather than a genuine photo of this business's own team, tell me
-before wiring it in, per the "no fabricated trust signals" rule; we may want to
-flag it as an open TODO rather than migrate it as-is.
+Write a script (scripts/process-legacy-images.ts) that optimizes and resizes the
+remaining images for web (max width 1920px) and outputs to public/images/ as
+WebP (via sharp's .webp(), same approach as the gallery pipeline — smaller
+repo footprint than JPEG at equivalent visual quality; next/image re-encodes to
+the browser's preferred format on delivery regardless, so this is purely about
+what's stored in the repo). Leave .DS_Store behind, don't copy it.
 
 Then update the homepage, service pages, and gallery page to use next/image with
 these real photos instead of placeholders.
@@ -542,7 +705,142 @@ single source of truth per data type, prefer real assets, reversible until sign-
 honest provenance, a report at every stage, design fits the business, use named
 skills at named stages.
 
-## 12. Go-live execution
+## 11b. New business line — Operated Cherry Picker Hire
+
+Added mid-build, client-confirmed: a genuinely new offering, not a repositioning of
+the roofing-repair brand — client hires trucks from Smart Platforms
+(smartplatforms.co.uk) and now wants to offer *operated* hire (truck + qualified
+operator) as a real service on this site, added to main nav ("it's a real part of
+the business now"). This is distinct from the earlier decision not to add
+conservatory/rubber-roofing/Velux service pages — that was about not diluting the
+small-jobs roofing positioning; this is a deliberate, separate new line the client
+explicitly wants front and centre.
+
+**Reference used**: smartplatforms.co.uk's own self-drive rates page (public
+day-rate table, 14 models, £130–£329/day +VAT) and operated-hire page (no public
+pricing — "call for a quote"; structured as hero → what you get → operator
+certifications → best-for use cases → how it works → FAQs). Useful finding from
+their own operated-hire FAQ: **"Most operated hires are based on a standard
+working day"** — i.e. operated hire is typically a single job-day booking, not a
+multi-day self-drive-style rental. So the new page should offer a **per-day rate**,
+not try to replicate Smart Platforms' multi-day discount ladder (which exists for
+customers who keep a self-drive machine over several days themselves — a different
+business model to what's being offered here).
+
+**Pricing formula (client-specified)**: Smart Platforms' published self-drive 1st-
+day rate, ×1.2 markup (this is the client's own truck cost + margin, not Smart
+Platforms' rate reproduced as-is), plus a flat £200/day for the operator, plus fuel
+charged at cost (variable, confirmed at quote — same "POA" honesty Smart Platforms
+itself uses for anything variable, rather than inventing a fixed fuel figure).
+**Calculated precisely (not estimated) — use these exact figures:**
+
+| Model | Truck day rate (marked up) | + Operator £200/day | Fuel |
+|---|---|---|---|
+| Z10 | £156 | £356 | at cost, quoted |
+| V11T | £180 | £380 | at cost, quoted |
+| V12 | £181 | £381 | at cost, quoted |
+| V12T | £194 | £394 | at cost, quoted |
+| V12EV | £220 | £420 | at cost, quoted |
+| RT13 | £251 | £451 | at cost, quoted |
+| S18 | £257 | £457 | at cost, quoted |
+| Z20 | £287 | £487 | at cost, quoted |
+| S20J | £304 | £504 | at cost, quoted |
+| Z21 | £305 | £505 | at cost, quoted |
+| Z23 | £344 | £544 | at cost, quoted |
+| S27 | £395 | £595 | at cost, quoted |
+| V12HY | £220 | £420 | at cost, quoted |
+| S18HY | £288 | £488 | at cost, quoted |
+
+All figures ex. VAT, matching Smart Platforms' own convention. Multi-day/longer
+projects available on request/quote, not a fixed ladder.
+
+**Certification**: client has confirmed holding the relevant operator
+certification (IPAF/CSCS as applicable) — safe to state "qualified operator" on
+the page. Same honesty standard applied everywhere else on this rebuild (no
+fabricated trust claims, per the background-image issue found earlier).
+
+**Real photo evidence**: a "Cherry-Picker-Hire" folder exists in the photo intake
+but almost certainly wasn't picked up by the original gallery script's service
+keyword list (gutter/tile/leak/chimney/health don't match "cherry picker"). Needs
+a small extension to that script rather than starting fresh.
+
+### Prompt CP0 — Extend gallery processing for the cherry-picker-hire folder
+```
+The gallery-intake/ folder includes a "Cherry-Picker-Hire" subfolder that wasn't
+picked up by scripts/process-gallery-photos.ts's service-keyword matching (its
+existing list was gutter/tile/leak/chimney/health — none match cherry picker
+work). Add "cherry-picker" as a new matchable service keyword, process this folder
+through the same pipeline as before (HEIC conversion, EXIF-date sort, GPS strip,
+rename, 12-image cap sampled evenly, resize/compress), and add its entry to
+data/gallery.ts like any other job. It won't have a matchedTown (that's fine, not
+every job needs one) — matchedService should be "cherry-picker-hire".
+```
+
+### Prompt CP1 — Build the Operated Cherry Picker Hire page
+```
+Build a new page at app/(marketing)/cherry-picker-hire/page.tsx and add "Cherry
+Picker Hire" to the main nav (client wants this as a real, visible offering, not a
+hidden landing page).
+
+Heads up: Stage 3 already found the header overflowing at 1280px with 7 nav items
+(fixed by hiding tagline/phone below xl, sticky bar carrying them instead). Adding
+an 8th nav item will likely reintroduce that problem or make it worse — re-check
+1024–1920px widths after adding this, don't assume the earlier fix still holds
+without verifying.
+
+Structure (loosely following the shape of a well-built industry page I've seen,
+adapted to our own design system and copy voice, not copied):
+- Hero: what it is (operated truck-mounted cherry picker hire — truck + qualified
+  operator), primary CTA to /contact or a phone/WhatsApp CTA matching the rest of
+  the site
+- "What you get": machine + qualified operator, safe set-up and operation on
+  site, delivered/collected
+- Operator certification: state the real certification held (IPAF/CSCS as
+  applicable) — don't overstate beyond what's actually held
+- "Best for" use cases — keep these framed as suitability, not as claimed past
+  job history unless data/gallery.ts's cherry-picker-hire entry actually shows
+  that kind of work: roof access & inspections, gutter/fascia work at height,
+  chimney and flue work, signage/shopfront access, window cleaning at height,
+  general property maintenance at height
+- The cherry-picker-hire gallery entry (from CP0) spans photos collected over ~21
+  months, not one job — when this page references or links to it, frame it as
+  example photos of the work, not "a recent job" or "our latest project"
+- Pricing table using the exact figures below (do not recalculate — these are
+  already computed precisely):
+
+| Model | Truck day rate | + Operator (£200/day) |
+|---|---|---|
+| Z10 | £156 | £356 |
+| V11T | £180 | £380 |
+| V12 | £181 | £381 |
+| V12T | £194 | £394 |
+| V12EV | £220 | £420 |
+| RT13 | £251 | £451 |
+| S18 | £257 | £457 |
+| Z20 | £287 | £487 |
+| S20J | £304 | £504 |
+| Z21 | £305 | £505 |
+| Z23 | £344 | £544 |
+| S27 | £395 | £595 |
+| V12HY | £220 | £420 |
+| S18HY | £288 | £488 |
+
+  All prices ex. VAT. Add a clear note: fuel is charged at cost on top, confirmed
+  at quote based on distance from the Colne base — not a fixed figure, be
+  transparent this varies rather than inventing a number. Also note multi-day/
+  longer projects are available on request rather than trying to replicate a
+  multi-day discount ladder — this is a day-rate service.
+- If data/gallery.ts has a cherry-picker-hire entry (from Prompt CP0), use those
+  real photos on this page rather than generic/stock imagery
+- Add Service-type JSON-LD appropriate to equipment hire (use your judgement on
+  the right schema.org type, don't force it into the same RoofingContractor
+  schema used elsewhere on the site — this is a different kind of offering)
+- Add to sitemap.ts
+
+This is a genuinely separate offering from the roofing-repair services, not a
+repositioning of the brand — keep that distinction clear in how the page reads,
+but it's a real nav item, not a hidden page.
+```
 
 Same as template §12, with two branch differences from a straightforward new
 build:
@@ -564,6 +862,9 @@ build:
 
 ## Open TODOs before/during build (do not let these slip)
 
+- [x] gallery-intake/ — **resolved: created, populated, and processed (386 images
+      → 13 jobs, capped to 12/job); Cherry-Picker-Hire folder now also in progress
+      via Prompt CP0**
 - [ ] Real founding date / "years established" figure — not yet provided
 - [x] Business email address — **found: info@trustedroofrepairscolne.co.uk in old
       build script, but on the old domain — confirm it's live before Prompt 6**
@@ -573,37 +874,29 @@ build:
 - [ ] Exact base address/postcode
 - [x] Real logo file — **resolved: confirmed none exists, Prompt 2 designs one**
 - [ ] Favicon set — none exists, part of Prompt 2's logo work
-- [ ] Confirm hero photo (workman, blue hard hat) provenance before Prompt 8
-      migrates it as a real trust signal
+- [x] Hero photo (workman, blue hard hat) provenance — **resolved: it's stock,
+      confirmed during Stage 3, background images not migrated (see the
+      fake-Trustpilot-badge finding logged below)**
 - [ ] DNS registrar / GSC property check (light-touch, not migration-critical, but
       still needed for go-live per §12)
 - [ ] **Real reviews** to replace the 3 confirmed-placeholder testimonials before
       launch — source from Google Business Profile/Facebook
-- [ ] Confirm Tier 1/2/3 geography table above before Prompt 5 is run (note: old
-      site's locations.json only covers 6 towns — Colne, Nelson, Barrowford,
-      Brierfield, Foulridge, Trawden — the expanded Pendle + Craven + West
-      Yorkshire border list is a deliberate scope increase, confirm that's still
-      wanted)
-- **{{date}}** — Stage 1 complete and committed. Scaffold placed in project root,
-  `reference/` verified byte-identical before/after (md5sum, not just trusting
-  `.gitignore`). Build/lint/format all pass. Fixed a real bug along the way:
-  Tailwind v4 was auto-scanning `reference/`'s old HTML as source, pulling in a
-  dead `background2.png` reference and failing the build — scoped scanning to
-  owned code (`source(none)` + explicit `@source` entries in globals.css; any new
-  top-level source dir needs adding there too). Built on Next 16, not 15
-  (`create-next-app@latest` no longer offers 15) — Claude Code using Next's
-  bundled docs rather than training-data idioms going forward. Deleted Next's
-  default favicon.ico rather than leaving a fake asset in place of the real one
-  Prompt 2 will design. Two new findings: a business email exists in the old build
-  script (info@trustedroofrepairscolne.co.uk) but on the old domain, needs
-  confirming live before Prompt 6; the site has already been through one prior
-  domain migration (from trustedroofrepairscolne.co.uk, 4 variants listed) with
-  possible live redirects worth preserving at go-live. `npm audit`'s 2 moderate
-  PostCSS advisories left unfixed deliberately (fixing would downgrade to
-  Next 9.3.3) — revisit at QA stage. Ready for Prompt 2.
+- [x] Geography table — **resolved: final list confirmed (Pendle + Craven + West
+      Yorkshire border + Clitheroe/Preston Tier 2/3 + Blackpool Tier 4), ready for
+      Prompt 5**
 - [ ] Web3Forms access key
 - [ ] Rewrite `_redirects` for the new clean-URL `/areas/[slug]` scheme (old site
       used `.html` extensions and `/locations/<town>.html`)
+- [ ] **Urgent, independent of this rebuild**: get the fabricated Trustpilot badge
+      and invented "20+ Years Experience" claim off the LIVE site's hero image —
+      DMCC Act 2024 exposure, liability sits with the business, not the developer
+- [ ] Alt text on gallery photos is auto-generated/generic — worth a real
+      captioning pass once there's time, not blocking launch
+- [ ] Confirm old phone number (07467 062511) didn't slip into Stage 3's build
+      before the +44 7486 534 895 correction landed
+- [ ] Confirm whether info@trustedroofrepairscolne.co.uk (old domain) is still
+      live before wiring it into Web3Forms in Prompt 6
+- [ ] Check trustedroofrepairscolne.co.uk's old redirects before go-live (§12)
 
 ---
 
@@ -628,6 +921,19 @@ build:
   Repairs" and a FAQ nav item not visible in the static HTML. Plan and Prompts
   2/6/7/8 updated accordingly. Scaffold to be placed directly in project root.
   Next: send Prompt 1b to place the scaffold, then proceed to Prompt 2.
+- **{{date}}** — Stage 1 complete and committed. Scaffold placed in project root,
+  `reference/` verified byte-identical before/after (md5sum, not just trusting
+  `.gitignore`). Build/lint/format all pass. Fixed a real bug along the way:
+  Tailwind v4 was auto-scanning `reference/`'s old HTML as source, pulling in a
+  dead `background2.png` reference and failing the build — scoped scanning to
+  owned code (`source(none)` + explicit `@source` entries in globals.css; any new
+  top-level source dir needs adding there too). Built on Next 16, not 15
+  (`create-next-app@latest` no longer offers 15) — Claude Code using Next's
+  bundled docs rather than training-data idioms going forward. Deleted Next's
+  default favicon.ico rather than leaving a fake asset in place of the real one
+  Prompt 2 will design. `npm audit`'s 2 moderate PostCSS advisories left unfixed
+  deliberately (fixing would downgrade to Next 9.3.3) — revisit at QA stage.
+  Ready for Prompt 2.
 - **{{date}}** — Stage 2 (design system) built, then the initial disc-and-chevron
   logo was rejected on review and rebuilt as a shield mark (roofline + green tick)
   per client's own SVG concept. Two measured deviations from the brief, both
@@ -724,21 +1030,132 @@ build:
   claiming things that can't be backed up.
   Known gap, expected not a defect: /gallery, /areas, /reviews, /faq, /about,
   /contact all 404 until Prompts 4–6 build them.
-  **Resolved (was open)**: the old number *had* landed in this build — the
-  correction arrived after Stage 2 wrote `contact` in `lib/design-tokens.ts`.
-  Fixed before the Stage 3 commit. Two sites held it: the `contact` token itself
-  (which every consumer reads, so one edit corrected the header, hero CTAs,
-  announcement bar, sticky bar, footer and CTA band together), and the style
-  guide's CTA-pairing demo, which had **hardcoded** the number instead of
-  importing the token — that hardcode is why it could drift at all, so it now
-  imports `contact` like everything else rather than just being retyped.
-  Display format is national (`07486 534895`), matching the old site's
-  `07467 062511` convention and UK local-trade norms; `tel:`/`wa.me` use E.164
-  (`+447486534895`). The plan doc's `+44 7486 534 895` is the same number.
-  Remaining occurrences of the old number are all under `reference/` — the
-  read-only snapshot of the live site, correct to leave as-is.
-  **Open**: the live site has `/blog/` plus four posts indexed on the domain
-  being kept. Cutting Blog means those URLs 404 after launch. Decide redirect
-  policy (probably 301 → `/` or the closest service page) in Prompt 7 alongside
-  `sitemap.ts`/`robots.ts`. Not a Stage 3 blocker; nothing links to them from the
-  new build.
+  **Open**: check whether the old phone number (07467 062511) made it into this
+  build before the +44 7486 534 895 correction landed — verify before committing
+  Stage 3.
+- **{{date}}** — Client found a large batch of real jobsite photos to organize
+  into a proper per-job gallery, ahead of schedule relative to the phased plan.
+  Folder convention confirmed: "{Service}-{Town}" naming (e.g.
+  "Chimney-Repair-Barnoldswick"), dropped at gallery-intake/ at the project root,
+  auto-generated alt text accepted for now. Added Prompt 3b (scan/convert
+  HEIC/sort by EXIF date/strip GPS metadata/rename/build data/gallery.ts — review
+  gate before any pages are built, since renaming is destructive) and Prompt 3c
+  (build /gallery hub + /gallery/[slug] job pages + image sitemap + ImageGallery
+  JSON-LD). Prompts 4 and 5 updated to cross-link real matched photos onto service
+  and area pages once those stages run, rather than using generic/placeholder
+  imagery where real evidence exists. Site architecture and phased plan updated.
+  Not yet started — waiting on client to populate gallery-intake/.
+- **{{date}}** — Prompt 3b run: 386 images processed across 13 job folders.
+  GPS-strip verified independently (three checks: parser, EXIF block, raw APP1
+  marker bytes — write only happens after the buffer proves clean). 90 originals
+  had "Rotate 90 CW" EXIF tags baked into pixels before stripping, or they'd have
+  published sideways. EXIF-date sort (not filename) caught a phone counter wrap in
+  one job that would have opened it on the wrong photo. All 30 folders in the
+  intake were nested/zipped, not flat as assumed — 3 iCloud zips extracted with
+  `unzip -j` to avoid colliding folder names; 696 Live Photo video sidecars
+  correctly skipped. Only 3/30 folders matched both service and town; used
+  data/locations.ts as a placeholder since data/parishes.ts doesn't exist until
+  Prompt 5 — re-run matching after Prompt 5 lands (Keighley/Skipton/Clitheroe
+  should resolve several nulls automatically).
+  **Scope questions resolved with client**: the wide variety of work shown (
+  conservatory roofs, rubber roofing, Velux, commercial re-lining, across
+  Bradford/Keighley/Blackpool/Skipton/Clitheroe/Preston) is real work from the
+  last year, but current focus is smaller local jobs — **decision: no new service
+  pages, no repositioning; the gallery serves as capability/trust proof, shown in
+  full (all 13 jobs) rather than filtered to the 4 core services.** Geography
+  expanded to add Clitheroe (Tier 2) and Preston (Tier 3), plus a new **Tier 4
+  "Extended Reach"** for Blackpool (~38mi) with deliberately different copy tone —
+  project-based language ("we've completed work in Blackpool"), not "your local
+  roofer" framing, since that would misrepresent current positioning. Repo size:
+  client chose Claude Code's suggested cap of 12 images/job (sampled evenly across
+  chronological order, not just the first 12) rather than keeping all 386 (201MB
+  uncapped) or hand-picking 3 clean folders only. Added Prompt 3b-2 (cap + fix
+  health-checks slug mismatch) before Prompt 3c runs. Alt text still
+  auto-generated/generic — flagged as a future captioning pass, not blocking.
+- **{{date}}** — New business line added: **Operated Cherry Picker Hire**,
+  genuinely separate from the roofing-repair brand (client hires trucks from
+  Smart Platforms, now offering operated hire directly). Client confirmed: full
+  14-model pricing table, added to main nav (not a hidden landing page), and
+  holds the required operator certification (IPAF/CSCS) — safe to state
+  "qualified operator" honestly. Pricing formula (self-drive day rate ×1.2 +
+  £200/day operator + fuel at cost) calculated precisely via script, not
+  estimated — figures embedded directly in Prompt CP1 so Claude Code doesn't
+  recompute 14 rows of arithmetic itself. Found that Smart Platforms' own
+  operated-hire FAQ says most bookings are single working-day jobs — so the new
+  page uses a day-rate, not a multi-day discount ladder (that model exists for
+  self-drive customers, not operated hire). Real "Cherry-Picker-Hire" photo
+  folder found in the earlier gallery intake — it wasn't picked up by the
+  original service-keyword matching, so Prompt CP0 extends that script rather
+  than building photo handling from scratch. **Note for next nav-related
+  prompt**: Stage 3 already found the header overflowing at 1280px with 7 nav
+  items; adding an 8th (Cherry Picker Hire) will likely need the same treatment
+  revisited — flag this to Claude Code when CP1 runs, don't assume the existing
+  responsive fix still holds.
+- **{{date}}** — Prompt CP0 done: services.ts entry added first (id
+  cherry-picker-hire, listed: false, href /cherry-picker-hire), then photos
+  processed, matchedService resolves against a real entry. href safety verified
+  against the actual built output (grepped for the route in rendered pages, not
+  just reasoned about) — currently unreachable/safe since listed: false keeps it
+  out of the service grid/footer/style-guide, but will 404 the moment either
+  `listed` flips to true or Prompt 3c wires gallery job pages to service.href —
+  whichever comes first, CP1 needs to land before that. Noted /gallery itself is
+  in the same state already (linked in nav, route doesn't exist until 3c).
+  Three follow-ups: (1) alt text fix approved — the service-only-match fallback
+  currently produces "Roofing work, photo N" for this and 5 other town-less
+  service-matched jobs, not a description of the actual service; changing to
+  "{service label}, photo N" for service-only matches. (2) This folder spans
+  2019-03-11 to 2020-12-21 across two phones — an accumulated portfolio, not one
+  job, sitting oddly under the "/gallery/[slug] = one job" design. No code change;
+  flagged so Prompt CP1's copy frames it as example photos of the work, not "a
+  recent job." (3) Repo now 207MB of uncommitted gallery images (168 capped
+  photos across 14 jobs) against a 6.1MB .git — larger than expected for
+  compressed 1920px-max images, asked Claude Code to try a tighter compression
+  pass and report the resulting size before any commit decision, rather than
+  accepting or rejecting the number blind.
+- **{{date}}** — Decided: switch gallery image output format to WebP (via
+  sharp's `.webp()`, same library already in use, no new dependency) rather than
+  just tightening JPEG quality — WebP is typically 25–35% smaller than JPEG at
+  equivalent visual quality. Note this doesn't change what visitors download
+  (next/image on Vercel already re-encodes to WebP/AVIF on the fly regardless of
+  source format) — it specifically targets repo/git bloat, which was the actual
+  problem. Applies to the gallery pipeline; worth considering for the legacy
+  image migration (Prompt 8) too for consistency.
+- **{{date}}** — WebP conversion done: 206MB (JPEG q82 baseline) → 147MB
+  (WebP q75, SSIM-matched to slightly exceed the JPEG it replaced, 0.958 vs
+  0.956) — a real but modest ~29% total gain, not the 30-50% WebP is often
+  credited with; quality-matched WebP only beat quality-matched JPEG by ~10% in
+  this measured sweep.
+  **Important near-miss caught and fixed**: `exifr` cannot parse WebP at all —
+  it was throwing on every WebP file, and the GPS guard's `.catch(() => null)`
+  swallowed that silently, meaning every "clean: true" verification since the
+  format switch would have been checking nothing, on data that's customers' home
+  addresses. Rebuilt as a real RIFF-chunk walk (catches EXIF/ICCP/XMP), tested
+  against deliberately dirty files rather than trusted on faith, fails closed on
+  non-WebP input. Documented in the script header that any future output-format
+  change requires rewriting this guard, not reusing it.
+  **Discrepancy found, unresolved**: 398 total files = 386 (original 13-job set)
+  + 12 (cherry-picker-hire from CP0) — strongly suggests Prompt 3b-2's
+  "cap at 12/job" instruction was never actually applied to the original 13
+  folders (the Keighley job is still referenced at 101 images). If confirmed,
+  this is a far bigger lever on the 147MB than any further compression tuning —
+  asked for confirmation before proceeding further on size.
+- **{{date}}** — Confirmed: 3b-2 never ran. Re-run now applies the 12/job cap
+  globally (was previously only applied to the single cherry-picker-hire folder
+  via a per-slug JOB_LIMITS map; promoted to a global JOB_PHOTO_LIMIT,
+  overridable via --limit). Verified the sampling logic against every real
+  intake folder size (2–101 photos) — keeps first and last frame, spaces 12
+  unique frames evenly. 147MB → 54MB, 400 → 143 images. health-checks id
+  mapping fixed and cross-checked against services.ts (still moot, nothing
+  matched it). Side finding: the "Intake: N stills" report line had been
+  summing post-cap counts, silently understating the real intake size once more
+  than one folder was actually being capped — fixed to count off the intake
+  directly.
+  **Repo storage decision, made deliberately rather than by default**: commit
+  the 54MB as tracked files in the main repo, not Git LFS or external blob
+  storage. WebP masters don't delta-compress either way, so LFS wouldn't
+  meaningfully reduce total storage — its main benefit (fast lazy clones) isn't
+  valuable at this project's scale (one person + Claude Code, no CI). 54MB is
+  unremarkable for a git repo. **Trigger to revisit**: if the gallery roughly
+  triples from here (plausible over a year of ongoing job photos), move to
+  external storage (Vercel Blob/S3/etc.) then — written down now so this isn't
+  re-litigated from scratch later. Clear to commit and proceed to Prompt 3c.

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { contact } from "@/lib/design-tokens";
-import { services } from "@/data/services";
+import { listedServices } from "@/data/services";
 import { locations } from "@/data/locations";
 import { Logo } from "@/components/ui/Logo";
 import { MapPinIcon, PhoneIcon, WhatsAppIcon } from "@/components/ui/icons";
@@ -51,7 +51,7 @@ export function SiteFooter() {
               Services
             </h2>
             <ul className="space-y-2.5 text-sm">
-              {services.map((service) => (
+              {listedServices.map((service) => (
                 <li key={service.id}>
                   <Link
                     href={service.href ?? "/services"}

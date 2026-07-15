@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, ServiceCard, TestimonialCard } from "@/components/ui/Card";
 import { Logo, LogoMark } from "@/components/ui/Logo";
 import * as Icons from "@/components/ui/icons";
-import { services } from "@/data/services";
+import { listedServices } from "@/data/services";
 import {
   accents,
   brand,
@@ -711,7 +711,7 @@ export default function StyleGuidePage() {
         >
           <h3 className="mb-4 text-lg">Service cards</h3>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((service) => (
+            {listedServices.map((service) => (
               <ServiceCard key={service.id} service={service} />
             ))}
           </div>

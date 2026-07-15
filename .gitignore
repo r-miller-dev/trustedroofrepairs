@@ -47,3 +47,9 @@ next-env.d.ts
 
 # build output of the legacy site's prepare-site.js, should it ever be run
 /reference/node_modules/
+
+# raw client photo intake. Working folder: phone originals straight off iCloud,
+# carrying EXIF GPS taken at customers' homes. scripts/process-gallery-photos.ts
+# strips that and writes the publishable copies to public/images/gallery/.
+# Originals never get committed.
+/gallery-intake/

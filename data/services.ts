@@ -8,8 +8,9 @@ import {
   TileIcon,
 } from "@/components/ui/icons";
 
-export type Service = {
-  /** Stable key — also the accent lookup and the analytics label. */
+type ServiceBase = {
+  /** Stable key — also the accent lookup, the analytics label, and what
+   *  `matchedService` in data/gallery.ts is a foreign key against. */
   id: string;
   /**
    * Path on the new site. Slugs match the live site (no /services/ prefix) so
@@ -17,10 +18,15 @@ export type Service = {
    * `null` for offerings that live inside /services rather than on their own page.
    */
   href: string | null;
-  /** Card heading. */
-  title: string;
   /** Formal name, for nav, schema and page titles. */
   formalName: string;
+};
+
+/** A service with client-approved copy. These, and only these, render. */
+export type ListedService = ServiceBase & {
+  listed: true;
+  /** Card heading. */
+  title: string;
   /** Card body. Lifted verbatim from the live site — real client copy, not filler. */
   description: string;
   /**
@@ -34,9 +40,28 @@ export type Service = {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
 };
 
+/**
+ * A service the business really sells but which has nothing written about it
+ * yet. It exists so that things keyed on a service id — gallery jobs, analytics
+ * — can point at something real, without a card appearing on the site that
+ * nobody wrote.
+ *
+ * The split is a union rather than a boolean flag on purpose: an unlisted
+ * service has no `title`/`description`/`accent`/`icon` fields *to* fill in, so
+ * placeholder copy cannot be parked here "for now" and quietly ship later. To
+ * list one, source the client's own wording and move it into ListedService —
+ * the compiler will then demand the icon and accent too.
+ */
+export type UnlistedService = ServiceBase & {
+  listed: false;
+};
+
+export type Service = ListedService | UnlistedService;
+
 export const services: Service[] = [
   {
     id: "gutters",
+    listed: true,
     href: "/gutters",
     title: "Clearing Blocked Gutters",
     formalName: "Gutter Cleaning & Repairs",
@@ -47,6 +72,7 @@ export const services: Service[] = [
   },
   {
     id: "broken-tiles",
+    listed: true,
     href: "/broken-tiles",
     title: "Fixing Slipped & Broken Tiles",
     formalName: "Slipped & Broken Tile Repairs",
@@ -57,6 +83,7 @@ export const services: Service[] = [
   },
   {
     id: "roof-leaks",
+    listed: true,
     href: "/roof-leaks",
     title: "Stopping Small Leaks",
     formalName: "Small Roof Leak Repairs",
@@ -67,6 +94,7 @@ export const services: Service[] = [
   },
   {
     id: "chimney-repairs",
+    listed: true,
     href: "/chimney-repairs",
     title: "Chimney Repairs",
     formalName: "Chimney & Flashing Repairs",
@@ -77,6 +105,7 @@ export const services: Service[] = [
   },
   {
     id: "health-checks",
+    listed: true,
     href: null,
     title: "General Roof Health Checks",
     formalName: "General Roof Health Checks",
@@ -85,4 +114,45 @@ export const services: Service[] = [
     accent: "graphite",
     icon: HealthCheckIcon,
   },
+  {
+    // Confirmed by the client as a real service they sell — operated hire, i.e.
+    // they supply the machine and work it, which is why the rental company's
+    // livery in the gallery photos is the plant supplier rather than a
+    // competitor. The id exists so data/gallery.ts's cherry-picker-hire job
+    // resolves to something real.
+    //
+    // Unlisted because nothing is written about it. `reference/` has no copy for
+    // it anywhere, there is no icon for it, and all five accents are spoken for,
+    // so listing it today would mean inventing a capability claim on a site
+    // whose live version is already in trouble for exactly that. It also sits
+    // awkwardly under the services band's own heading — "the jobs most roofers
+    // say no to because they are too small to bother with ... the whole of what
+    // we do" — which would need rewriting before a sixth card makes sense.
+    //
+    // WARNING: `href` is a forward reference. /cherry-picker-hire does not exist
+    // — Prompt CP1 builds it. Nothing renders this today (`listed: false` keeps
+    // it out of the grid and footer, and those are the only link sources), so it
+    // cannot 404 yet. It becomes a live broken link the moment either this is
+    // listed, or Prompt 3c wires gallery jobs to `service.href`. CP1 must land
+    // before whichever of those comes first.
+    //
+    // To list: get the client's wording, add an icon, add a sixth accent to
+    // lib/design-tokens.ts (>= 4.5:1 on white and limestone-50, per the note
+    // there), and reflow ServicesGrid — six cards at col-span-2 give two rows
+    // of three.
+    id: "cherry-picker-hire",
+    listed: false,
+    href: "/cherry-picker-hire",
+    formalName: "Operated Cherry Picker Hire",
+  },
 ];
+
+/**
+ * The services that actually render. Every consumer that puts a service in front
+ * of a visitor — the homepage grid, the footer, the style guide — reads this
+ * rather than `services`, so an unlisted service cannot reach the page by
+ * someone forgetting to filter.
+ */
+export const listedServices: ListedService[] = services.filter(
+  (service): service is ListedService => service.listed,
+);
