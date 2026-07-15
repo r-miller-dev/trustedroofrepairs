@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Trusted Roof Repairs">
+  <title>Trusted Roof Repairs</title>
+  <!-- The mark, at every size — favicon through header. There is deliberately no
+       second cut: an earlier version carried a roofline above the tick, but blue
+       on this navy shield is only ~2.5:1, so it had to be dropped below 32px
+       anyway. One drawing, no size-dependent variation.
+       The tick's stroke of 9 on the 64 grid lands at ~2.25px when rasterised to
+       16, which is what keeps it a shape instead of a smudge. Do not thin it.
+       Hexes are literal because sharp rasterises this file with no :root to
+       resolve the theme custom properties against. They must match the @theme
+       block in app/globals.css: brand-950 and whatsapp-bright. -->
+  <path d="M32 3.5 L55.5 12.2 Q57.5 13 57.5 15 L57.5 33 Q57.5 50.5 33.2 60.4 Q32 60.9 30.8 60.4 Q6.5 50.5 6.5 33 L6.5 15 Q6.5 13 8.5 12.2 Z" fill="#172554"/>
+  <path d="M19 33 L28.5 43 L46 24" fill="none" stroke="#25d366" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

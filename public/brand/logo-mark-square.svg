@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Trusted Roof Repairs">
+  <title>Trusted Roof Repairs</title>
+  <!-- Full-bleed square for apple-touch-icon: iOS applies its own squircle mask,
+       so the navy runs to the edge and the shield sits inside it at 72%.
+       This is the same artwork as logo-mark.svg — the only difference is the
+       platform's crop, not the drawing.
+       The ground is brand-900 and the shield is brand-950, only 1.5:1 apart, so
+       the shield carries the limestone outline (the same treatment LogoMark's
+       onDark prop applies) or it would sink into the square. -->
+  <rect width="64" height="64" fill="#1e3a8a"/>
+  <g transform="translate(8.96 8.96) scale(0.72)">
+    <path d="M32 3.5 L55.5 12.2 Q57.5 13 57.5 15 L57.5 33 Q57.5 50.5 33.2 60.4 Q32 60.9 30.8 60.4 Q6.5 50.5 6.5 33 L6.5 15 Q6.5 13 8.5 12.2 Z" fill="#172554" stroke="#faf8f5" stroke-width="2.5"/>
+    <path d="M19 33 L28.5 43 L46 24" fill="none" stroke="#25d366" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

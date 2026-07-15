@@ -195,7 +195,8 @@ into the root, `reference/` stays untouched as read-only source material):**
 
 ## 2. Tech stack
 
-Unchanged from the template — Next.js 15 (App Router) + TypeScript, Tailwind CSS v4,
+Next.js (App Router) + TypeScript — template originally specified Next 15, but
+`create-next-app@latest` now ships **Next 16**; project is built on 16, Tailwind CSS v4,
 `data/parishes.ts`-equivalent for towns, Web3Forms for the contact form, `next/image`
 for photos, Next.js Metadata API + `sitemap.ts` + `robots.ts` + JSON-LD, Vercel
 Analytics + GSC, GitHub (private repo, connected early), Vercel hosting, VS Code +
@@ -455,6 +456,11 @@ message, dropdown for "which service do you need"). Submit client-side to Web3Fo
 Include the business phone number as a prominent click-to-call link and a WhatsApp
 link (07467 062511), and embed a Google Map of the Colne base.
 
+A business email exists in the old build script (info@trustedroofrepairscolne.co.uk,
+prepare-site.js:15) but it's on the old domain — confirm with me that it's still
+live and receiving mail before wiring it into Web3Forms notifications as the
+receiving address. Don't assume it's active just because it's in the code.
+
 Note: the old site used Netlify Forms with a generate_lead GA4 event firing on a
 dedicated /thank-you page. This is a real swap, not a like-for-like migration —
 build an equivalent success state (either a proper /thank-you route or an in-page
@@ -535,27 +541,32 @@ skills at named stages.
 
 ## 12. Go-live execution
 
-Same as template §12, with one branch difference: since this is being treated as a
-**new build** rather than a preservation migration, §12D's GSC step should follow
-the "For new builds" path (create/verify a domain-level property fresh, submit
-sitemap, request indexing on homepage + Tier 1 towns) rather than the
-"check-for-existing-property-first" migration path — though it's still worth a
-quick check for a pre-existing GSC property, since the domain has been live.
+Same as template §12, with two branch differences from a straightforward new
+build:
+- Since this is being treated as a **new build** rather than a preservation
+  migration, §12D's GSC step should follow the "For new builds" path (create/
+  verify a domain-level property fresh, submit sitemap, request indexing on
+  homepage + Tier 1 towns) rather than the "check-for-existing-property-first"
+  migration path — though it's still worth a quick check for a pre-existing GSC
+  property, since the domain has been live.
+- **The site has already been through one domain migration before this rebuild**:
+  `prepare-site.js` lists four `trustedroofrepairscolne.co.uk` variants in an
+  `oldDomains` array — meaning trustedroofrepairs.uk itself was likely reached via
+  redirects from that earlier domain. Check whether those redirects are still live
+  and worth preserving (someone may still land on the old domain from old
+  backlinks/bookmarks/citations) rather than letting them quietly 404 once this
+  rebuild goes live.
 
 ---
 
 ## Open TODOs before/during build (do not let these slip)
 
 - [ ] Real founding date / "years established" figure — not yet provided
-- [~] Business email address — **partially resolved (Prompt 1b):** one *does* exist
-      in the source at `prepare-site.js:15`, `info@trustedroofrepairscolne.co.uk`,
-      contrary to the earlier note that none was present. But it's on the **old**
-      `trustedroofrepairscolne.co.uk` domain — confirm with client that it's still
-      monitored before wiring it into Web3Forms notifications (Prompt 6)
-- [ ] **Check for live redirects from `trustedroofrepairscolne.co.uk`** before
-      go-live — `prepare-site.js:17-21` lists 4 variants in an `oldDomains` array,
-      so the current domain is itself a rename and redirect infrastructure may
-      already exist worth preserving (new finding, Prompt 1b)
+- [x] Business email address — **found: info@trustedroofrepairscolne.co.uk in old
+      build script, but on the old domain — confirm it's live before Prompt 6**
+- [ ] Check whether trustedroofrepairscolne.co.uk (old domain, 4 variants listed in
+      prepare-site.js's oldDomains array) has live redirects worth preserving —
+      the current site itself was likely reached via a prior domain migration
 - [ ] Exact base address/postcode
 - [x] Real logo file — **resolved: confirmed none exists, Prompt 2 designs one**
 - [ ] Favicon set — none exists, part of Prompt 2's logo work
@@ -570,6 +581,23 @@ quick check for a pre-existing GSC property, since the domain has been live.
       Brierfield, Foulridge, Trawden — the expanded Pendle + Craven + West
       Yorkshire border list is a deliberate scope increase, confirm that's still
       wanted)
+- **{{date}}** — Stage 1 complete and committed. Scaffold placed in project root,
+  `reference/` verified byte-identical before/after (md5sum, not just trusting
+  `.gitignore`). Build/lint/format all pass. Fixed a real bug along the way:
+  Tailwind v4 was auto-scanning `reference/`'s old HTML as source, pulling in a
+  dead `background2.png` reference and failing the build — scoped scanning to
+  owned code (`source(none)` + explicit `@source` entries in globals.css; any new
+  top-level source dir needs adding there too). Built on Next 16, not 15
+  (`create-next-app@latest` no longer offers 15) — Claude Code using Next's
+  bundled docs rather than training-data idioms going forward. Deleted Next's
+  default favicon.ico rather than leaving a fake asset in place of the real one
+  Prompt 2 will design. Two new findings: a business email exists in the old build
+  script (info@trustedroofrepairscolne.co.uk) but on the old domain, needs
+  confirming live before Prompt 6; the site has already been through one prior
+  domain migration (from trustedroofrepairscolne.co.uk, 4 variants listed) with
+  possible live redirects worth preserving at go-live. `npm audit`'s 2 moderate
+  PostCSS advisories left unfixed deliberately (fixing would downgrade to
+  Next 9.3.3) — revisit at QA stage. Ready for Prompt 2.
 - [ ] Web3Forms access key
 - [ ] Rewrite `_redirects` for the new clean-URL `/areas/[slug]` scheme (old site
       used `.html` extensions and `/locations/<town>.html`)
@@ -597,27 +625,47 @@ quick check for a pre-existing GSC property, since the domain has been live.
   Repairs" and a FAQ nav item not visible in the static HTML. Plan and Prompts
   2/6/7/8 updated accordingly. Scaffold to be placed directly in project root.
   Next: send Prompt 1b to place the scaffold, then proceed to Prompt 2.
-- **2026-07-15** — Prompt 1b run. Next.js scaffold placed directly in the project
-  root alongside `reference/`, which was left byte-identical (verified by md5sum
-  before/after a full format run). Folder structure, Prettier (+ Tailwind class
-  sorting, with `reference/` excluded from both Prettier and ESLint), `.gitignore`
-  and `git init` all done; build/lint/format pass. **Deviation approved: Next.js 16,
-  not 15** — `create-next-app@latest` now ships 16 and every API the plan needs is
-  supported; confirmed with client. Re-verified both carry-forward corrections
-  against source: no logo/favicon exists anywhere (zero hits), and
-  `prepare-site.js:52` does set `logo` to a jobsite photo via `COMPANY.ogImage`.
-  One real problem found and fixed: Tailwind v4 auto-scans the project root, so it
-  was treating `reference/`'s old HTML as source and emitting
-  `url(images/background2.png)` from its `bg-[url(...)]` classes, breaking the
-  build — fixed permanently by `source(none)` + explicit `@source` scoping in
-  `globals.css`. Next's default `favicon.ico` deleted so it can't be mistaken for a
-  real asset before Prompt 2 designs one. **Two new findings:** a business email
-  *does* exist in the source (`info@trustedroofrepairscolne.co.uk`,
-  `prepare-site.js:15`) contrary to the TODO list, though it's on the old domain
-  and needs confirming as monitored; and `prepare-site.js:17-21` shows the site
-  already migrated from `trustedroofrepairscolne.co.uk`, so there may be existing
-  redirects to preserve at go-live. Full report in `docs/stage-1-scaffold.md`.
-  Next: Prompt 2 (design system + logo).
+- **{{date}}** — Stage 2 (design system) built, then the initial disc-and-chevron
+  logo was rejected on review and rebuilt as a shield mark (roofline + green tick)
+  per client's own SVG concept. Two measured deviations from the brief, both
+  contrast-driven: the original #0F4C81→#2D6EA8 gradient on navy measured ~2.2:1
+  and the roofline nearly disappeared even at 128px, so it was reconciled to the
+  site's own brand-600 (#2563eb) → brand-400 (#60a5fa) tokens instead of adding a
+  third blue; and the 16px favicon drops the roofline entirely (shield + tick
+  only, ~8:1 contrast) since roofline+tick together dissolved to ~2.5:1 at that
+  size — full mark carries from 32px up. On-navy variant outlines the shield
+  (limestone stroke) rather than inverting it, keeping one artwork file instead of
+  two variants. Colours read as CSS vars in the component; public/brand/*.svg
+  files duplicate the hexes literally since sharp rasterises with no :root to
+  resolve against (documented in both files). Open item: roofline/tick spacing
+  feels tight at 44px header size — minor geometry tweak available if wanted.
+  Reviewable at /style-guide before wiring into header/schema/favicon. Awaiting
+  client review before Prompt 3.
+- **{{date}}** — Client reviewed /style-guide in person: the 44px spacing was fine
+  as-is, no tweak needed. But on seeing the full size ladder side-by-side, decided
+  to drop the roofline entirely and standardise on the "compact" cut (shield +
+  green tick only) at every size, not just 16px. Simpler mark, no size-dependent
+  variation to maintain, and avoids the roofline/tick contrast problems that drove
+  the original two-cut design. Sent to Claude Code to rebuild as the single mark
+  and finish Stage 2 sign-off.
+- **{{date}}** — Single-mark rebuild done: two paths only (shield #172554, tick
+  #25d366), verified identical from 16px through the 512px schema raster,
+  including pulling frames back out of the generated .ico. `variant` prop,
+  `logo-mark-compact.svg`, the 32px boundary, and the `trr-roof-gradient` (and its
+  duplicate-ID caveat) all retired along with the roofline. `logo-mark-square.svg`/
+  `logo-mark-maskable.svg` kept as platform crops, not mark variants — documented
+  as such so they don't get confused with what was just removed. **Deliberate
+  trade-off, logged in docs/stage-2-design-system.md**: the mark now carries no
+  roofing reference and no brand blue standalone — it's a trust badge, not a
+  roofing badge, outside a lockup with the wordmark (favicon, home-screen icon,
+  any future social avatar). Accepted as the right call: the business's actual
+  differentiator is reliability ("we answer the phone," "no nasty surprises"), which
+  a shield+tick arguably communicates better alone than a roofline would anyway.
+  **Stage 2 NOT yet fully sign-off-able** — header and /style-guide show the mark
+  consistently, but SiteHeader/SiteFooter aren't wired into the homepage yet
+  (correctly deferred to Prompt 3, not a gap in Stage 2's own scope). onDark
+  outline variant verified on the style guide's on-navy card, ready for when the
+  footer lands. Nothing committed yet — working tree only, pending go-ahead.
 - **{{date}}** — Client asked to deliberately include West Yorkshire border towns
   (Keighley/Haworth/Oxenhope/Silsden area, western Bradford district) alongside
   Pendle + Craven, since they're only 10–15 miles across the county border from

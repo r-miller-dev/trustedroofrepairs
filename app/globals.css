@@ -9,27 +9,232 @@
 @source "../data";
 @source "../lib";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------------------------------------------------------------------------
+   Trusted Roof Repairs — design tokens
+   Tailwind v4 is CSS-first: this @theme block IS the config. There is no
+   tailwind.config.js. Every token here generates utilities (--color-moss-600
+   -> text-moss-600, bg-moss-600, ...). Mirrored for TS consumers in
+   lib/design-tokens.ts — change both together.
+--------------------------------------------------------------------------- */
+@theme {
+  /* -- Brand blue -----------------------------------------------------------
+     Anchored on the two colours the live site already owns: 900 = #1e3a8a (its
+     theme-color meta) and 600 = #2563eb (its primary CTAs). Kept exactly. */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+  --color-brand-950: #172554;
+
+  /* -- Surfaces -------------------------------------------------------------
+     Warm limestone replaces the live site's cold slate-50. A warm ground under
+     a cool blue reads local and lived-in rather than SaaS-clinical. */
+  --color-limestone-50: #faf8f5;
+  --color-limestone-100: #f4f1ec;
+  --color-limestone-200: #e8e3db;
+  --color-limestone-300: #d6cfc3;
+
+  /* -- Ink ------------------------------------------------------------------
+     Blue-leaning neutrals, so text feels related to the brand, not bolted on. */
+  --color-ink-900: #16233b; /* headings */
+  --color-ink-700: #33415c; /* body */
+  --color-ink-500: #5b6a83; /* muted — 5.17:1 on limestone-50, AA */
+  --color-ink-300: #a8b6cc; /* muted, dark surfaces only */
+
+  /* -- Service accents ------------------------------------------------------
+     The live site colour-codes service icons, which genuinely helps scanning a
+     5-card grid — kept. What changed: the hues were stock Tailwind primaries at
+     scattered lightness (green-600/orange-500/blue-500/red-600/purple-500, and
+     purple has no basis in roofing). Each is now drawn from a real roofing
+     material and tuned to a similar lightness, so the set reads as one family.
+     All five clear 4.5:1 on white and on limestone-50 — see
+     docs/stage-2-design-system.md. */
+  --color-moss-50: #eef3ec; /* gutters — moss/lichen */
+  --color-moss-100: #dde8d9;
+  --color-moss-600: #3f6b32;
+
+  --color-clay-50: #fbf2ec; /* tiles — clay/terracotta */
+  --color-clay-100: #f6e3d6;
+  --color-clay-600: #a8501f;
+
+  --color-water-50: #eaf4f8; /* leaks — water, held away from brand blue */
+  --color-water-100: #d3e9f1;
+  --color-water-600: #0e6f8e;
+
+  --color-brick-50: #fbefee; /* chimney — brick */
+  --color-brick-100: #f6dbd9;
+  --color-brick-600: #a3302a;
+
+  --color-graphite-50: #f0f2f5; /* health checks — lead/slate */
+  --color-graphite-100: #e0e4ea;
+  --color-graphite-600: #4a5a70;
+
+  /* -- Signal ---------------------------------------------------------------
+     --color-whatsapp is a darkened WhatsApp green holding white text at 5.36:1;
+     the real brand green fails as a button fill at 1.98:1. --color-whatsapp-bright
+     is the true brand green, used only as a glyph on brand-900 (5.22:1). */
+  --color-whatsapp: #127a4d;
+  --color-whatsapp-hover: #0e6540;
+  --color-whatsapp-bright: #25d366;
+  --color-success-600: #127a4d;
+  --color-warning-600: #a8501f;
+  --color-danger-600: #a3302a;
+
+  /* -- Type -----------------------------------------------------------------
+     Archivo for display (sturdy, signwritten, holds up at 800 weight), Lexend
+     for everything else — it's engineered for reading proficiency, which suits
+     a homeowner audience skewing older. Loaded via next/font in app/layout.tsx. */
+  --font-sans:
+    var(--font-lexend), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-display:
+    var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+
+  /* Body scale, with line-height and tracking paired to each step so they stop
+     being re-guessed per section. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-2xs--letter-spacing: 0.04em;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.8125rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-2xl--letter-spacing: -0.01em;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-3xl--letter-spacing: -0.015em;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+  --text-4xl--letter-spacing: -0.02em;
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 1.1;
+  --text-5xl--letter-spacing: -0.025em;
+
+  /* Fluid display sizes — no breakpoint jumps between 360px and 1920px. */
+  --text-display-sm: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+  --text-display-sm--line-height: 1.15;
+  --text-display-sm--letter-spacing: -0.02em;
+  --text-display-md: clamp(2.125rem, 1.5rem + 2.5vw, 3.25rem);
+  --text-display-md--line-height: 1.1;
+  --text-display-md--letter-spacing: -0.025em;
+  --text-display-lg: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
+  --text-display-lg--line-height: 1.05;
+  --text-display-lg--letter-spacing: -0.03em;
+
+  --tracking-label: 0.08em;
+
+  /* -- Spacing --------------------------------------------------------------
+     4px base drives the whole dynamic scale (p-1 = 4px ... p-24 = 96px). The
+     named tokens are vertical rhythm between page bands. */
+  --spacing: 0.25rem;
+  --spacing-band-sm: 3rem;
+  --spacing-band: 4.5rem;
+  --spacing-band-lg: 6rem;
+
+  /* -- Radius --------------------------------------------------------------- */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+
+  /* -- Shadow ---------------------------------------------------------------
+     Tinted with brand navy rather than pure black: black shadows over a warm
+     ground go muddy grey, a navy tint keeps the page reading as one material. */
+  --shadow-xs: 0 1px 2px 0 rgb(23 37 84 / 0.06);
+  --shadow-sm:
+    0 1px 3px 0 rgb(23 37 84 / 0.08), 0 1px 2px -1px rgb(23 37 84 / 0.06);
+  --shadow-md:
+    0 4px 12px -2px rgb(23 37 84 / 0.1), 0 2px 4px -2px rgb(23 37 84 / 0.06);
+  --shadow-lg:
+    0 12px 24px -6px rgb(23 37 84 / 0.12), 0 4px 8px -4px rgb(23 37 84 / 0.06);
+  --shadow-xl: 0 24px 48px -12px rgb(23 37 84 / 0.18);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* ---------------------------------------------------------------------------
+   Base
+--------------------------------------------------------------------------- */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background-color: var(--color-limestone-50);
+    color: var(--color-ink-700);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-ink-900);
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* One focus treatment for the whole site. .on-dark lightens it for the navy
+     bands, where brand-600 would disappear. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+
+  .on-dark :focus-visible {
+    outline-color: var(--color-brand-200);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  /* Angled two-tone rule used under section headings — echoes the logo's roof
+     pitch, ties page furniture back to the mark. */
+  .rule-pitch {
+    background-image: linear-gradient(
+      135deg,
+      var(--color-brand-600) 0 50%,
+      var(--color-clay-600) 50% 100%
+    );
+  }
 }
