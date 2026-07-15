@@ -86,7 +86,7 @@ export const radius = {
 
 /** Business constants that the header, footer and schema all need to agree on. */
 export const contact = {
-  phoneDisplay: "07467 062511",
-  phoneHref: "tel:+447467062511",
-  whatsappHref: "https://wa.me/447467062511",
+  phoneDisplay: "07486 534895",
+  phoneHref: "tel:+447486534895",
+  whatsappHref: "https://wa.me/447486534895",
 } as const;

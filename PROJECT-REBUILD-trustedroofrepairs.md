@@ -15,7 +15,8 @@ bottom of this file after each stage (§10 prompts) is completed and reviewed.
   checks). Positioned deliberately against "big companies" who won't take small jobs.
 - Founding date: **TODO — real date needed from client before Prompt 3.** Do not
   invent a "years established" figure.
-- Phone: 07467 062511 (also used for WhatsApp)
+- Phone: **+44 7486 534 895** (updated — old number was 07467 062511, superseded;
+  also used for WhatsApp)
 - Email: **TODO — not present on current site, needed for Web3Forms notifications**
 - Physical base: Colne, Lancashire, BB8 — **exact address/postcode TODO**
 - Service radius: currently implied as Pendle borough; **client has confirmed
@@ -68,7 +69,8 @@ bottom of this file after each stage (§10 prompts) is completed and reviewed.
   the rebuild; it's a genuine differentiator, not filler. Secondary tagline under
   the logo: **"Colne's Specialist for Small Roof Repairs"** (confirmed via
   screenshot of the live rendered header, not visible in the raw HTML upload).
-- Full nav (confirmed via screenshot): Home, Services, Locations, Blog, Reviews,
+- Full nav (confirmed via screenshot, later finalized in Prompt 3 — see Stage 3 log
+  entry below): Services, Areas Covered, Gallery, Reviews,
   **FAQ**, About, Contact — FAQ wasn't in the original file review, add it as its
   own page or section, not just per-service FAQ blocks.
 - Top announcement bar above the header: phone + WhatsApp, always visible — worth
@@ -218,9 +220,11 @@ component library instead of ad-hoc Tailwind classes repeated per section.
 
 Homepage, 4–5 service pages, Contact, Gallery, Reviews, About — per template shape.
 Match current site's section order on the homepage (hero → services grid → trust
-section/testimonials → promise/USPs → areas covered → blog teaser → CTA band →
-SEO footer hub) since that structure is working content-wise; just needs technical
-regeneration.
+section/testimonials → promise/USPs → areas covered → CTA band → SEO footer hub)
+since that structure is working content-wise; just needs technical regeneration.
+The old site's blog teaser sat between areas covered and the CTA band; it is
+dropped, per the client's confirmed cut of Blog from scope entirely (see Stage 3
+changelog). Nothing replaces it — the sections either side simply meet.
 
 ## 5. Image pipeline
 
@@ -277,7 +281,6 @@ intro copy per town (not spun), `/areas` hub reachable in one click from every t
 /faq/
 /about/
 /contact/
-/blog/ (optional, matches current site's blog teaser)
 sitemap.xml, robots.txt
 ```
 
@@ -361,7 +364,7 @@ alternative, your call, but it needs to be an actual owned asset this time, not 
 CDN icon. Also produce a proper favicon set from it (no favicon currently exists
 anywhere on the live site).
 
-Also carry forward: nav is Home, Services, Locations, Blog, Reviews, FAQ, About,
+Also carry forward: nav is Services, Areas Covered, Gallery, Reviews, FAQ, About,
 Contact, with a persistent top announcement bar (phone + WhatsApp) above the main
 header, and the tagline "Colne's Specialist for Small Roof Repairs" under the logo
 next to the business name.
@@ -454,7 +457,7 @@ Build /contact/page.tsx with a contact form (name, phone, email, address/postcod
 message, dropdown for "which service do you need"). Submit client-side to Web3Forms
 (I'll provide the access key) with proper validation and success/error states.
 Include the business phone number as a prominent click-to-call link and a WhatsApp
-link (07467 062511), and embed a Google Map of the Colne base.
+link (+44 7486 534 895), and embed a Google Map of the Colne base.
 
 A business email exists in the old build script (info@trustedroofrepairscolne.co.uk,
 prepare-site.js:15) but it's on the old domain — confirm with me that it's still
@@ -666,6 +669,14 @@ build:
   (correctly deferred to Prompt 3, not a gap in Stage 2's own scope). onDark
   outline variant verified on the style guide's on-navy card, ready for when the
   footer lands. Nothing committed yet — working tree only, pending go-ahead.
+- **{{date}}** — Business phone number changed to **+44 7486 534 895**, superseding
+  07467 062511 site-wide (header, hero CTAs, click-to-call, WhatsApp links,
+  eventual LocalBusiness schema). Only two literal occurrences existed in this
+  plan doc (both updated) — every other reference to "phone" was generic and picks
+  up the new number automatically. **Timing risk**: this correction landed after
+  Prompt 3 (homepage) may have already been sent/run with the old number — needs
+  checking against what Claude Code actually built before treating Stage 3 as
+  correct, not assumed fixed by this doc update alone.
 - **{{date}}** — Client asked to deliberately include West Yorkshire border towns
   (Keighley/Haworth/Oxenhope/Silsden area, western Bradford district) alongside
   Pendle + Craven, since they're only 10–15 miles across the county border from
@@ -673,3 +684,61 @@ build:
   Yorkshire mix-up. Geography table and Prompt 5 updated to a three-county mix:
   Pendle (Lancashire) + Craven (North Yorkshire) + western Bradford district (West
   Yorkshire). Still needs final client sign-off before Prompt 5 is run.
+- **{{date}}** — Stage 3 (homepage) built, Stage 2 committed, Stage 3 left
+  uncommitted pending review. Lint/build/format pass.
+  **Urgent, independent of this project**: `background2.png` (live site's mobile
+  hero — most of current real traffic) has fabricated trust claims rasterised into
+  the pixels — "20+ Years Experience" (the exact figure §0 flagged as an
+  unresolved TODO not to invent) and a fake Trustpilot "Excellent" badge citing
+  2,465 reviews, using Trustpilot's own branding. `background.png` (desktop) is the
+  same stock model with no licence/provenance on file. Since the claims are
+  rasterised into the image itself there's no partial fix — the image has to come
+  down from the **live** site, separately from and sooner than this rebuild.
+  Fake reviews/ratings have been a banned practice under the UK's DMCC Act 2024
+  since April 2025, with liability sitting on the trader. Recorded in CLAUDE.md.
+  Neither image was migrated into the rebuild; hero-photo-provenance TODO closed
+  as "resolved: it is stock."
+  On reviews: `reviewsArePlaceholder` in data/reviews.ts drives a visible on-page
+  notice in **production** (not dev-only), and blocks Prompt 7 from emitting
+  Review/AggregateRating JSON-LD while true — removing the flag and adding real
+  reviews is now necessarily the same edit, so they can't drift apart.
+  Responsive fixes made along the way: header nav (7 items + tagline + phone + CTA)
+  overflowed at 1280px, so tagline/phone now show only at `xl`+, with the sticky
+  bar carrying the number below that — verified 1024–1920px, no wrap. The nowrap
+  fix broke the footer lockup into the "Services" column; fixed with uneven
+  columns and dropping the redundant footer tagline (bounding-box checks missed
+  this since they don't catch overflowing text — caught via full-page screenshot
+  instead). Mobile hero: consolidated to one copy source with a reflow clause
+  below `sm` rather than the old site's duplicate-section approach, so headline and
+  CTAs can't drift between breakpoints — Call clears the fold at 360/390/414;
+  WhatsApp sits 19px under the fold at 360, accepted rather than shrinking tap
+  targets, since the sticky bar always carries both anyway.
+  **Nav finalized**: Services, Areas Covered, Gallery, Reviews, FAQ, About, Contact
+  — Home and Blog dropped (logo serves as home link), "Locations" renamed "Areas
+  Covered" to match the /areas slug. **Client confirmed cutting Blog from scope
+  entirely** (not deferred) — site architecture and all nav references updated
+  accordingly; no blog teaser section, no /blog route planned.
+  Photo grid section titled "The kind of jobs we do" rather than "Recent work" —
+  deliberate under-claim, since reference/ has no date/location metadata for these
+  photos and, after what the hero images turned out to be, erring toward not
+  claiming things that can't be backed up.
+  Known gap, expected not a defect: /gallery, /areas, /reviews, /faq, /about,
+  /contact all 404 until Prompts 4–6 build them.
+  **Resolved (was open)**: the old number *had* landed in this build — the
+  correction arrived after Stage 2 wrote `contact` in `lib/design-tokens.ts`.
+  Fixed before the Stage 3 commit. Two sites held it: the `contact` token itself
+  (which every consumer reads, so one edit corrected the header, hero CTAs,
+  announcement bar, sticky bar, footer and CTA band together), and the style
+  guide's CTA-pairing demo, which had **hardcoded** the number instead of
+  importing the token — that hardcode is why it could drift at all, so it now
+  imports `contact` like everything else rather than just being retyped.
+  Display format is national (`07486 534895`), matching the old site's
+  `07467 062511` convention and UK local-trade norms; `tel:`/`wa.me` use E.164
+  (`+447486534895`). The plan doc's `+44 7486 534 895` is the same number.
+  Remaining occurrences of the old number are all under `reference/` — the
+  read-only snapshot of the live site, correct to leave as-is.
+  **Open**: the live site has `/blog/` plus four posts indexed on the domain
+  being kept. Cutting Blog means those URLs 404 after launch. Decide redirect
+  policy (probably 301 → `/` or the closest service page) in Prompt 7 alongside
+  `sitemap.ts`/`robots.ts`. Not a Stage 3 blocker; nothing links to them from the
+  new build.

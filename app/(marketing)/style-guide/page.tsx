@@ -7,7 +7,14 @@ import { Card, ServiceCard, TestimonialCard } from "@/components/ui/Card";
 import { Logo, LogoMark } from "@/components/ui/Logo";
 import * as Icons from "@/components/ui/icons";
 import { services } from "@/data/services";
-import { accents, brand, ink, limestone, signal } from "@/lib/design-tokens";
+import {
+  accents,
+  brand,
+  contact,
+  ink,
+  limestone,
+  signal,
+} from "@/lib/design-tokens";
 
 export const metadata: Metadata = {
   title: "Style guide — Trusted Roof Repairs",
@@ -665,12 +672,12 @@ export default function StyleGuidePage() {
                 In context &mdash; the pairing used on every CTA band
               </p>
               <div className="flex flex-col gap-3 sm:flex-row">
-                <Button href="tel:+447467062511" size="lg">
+                <Button href={contact.phoneHref} size="lg">
                   <Icons.PhoneIcon />
-                  07467 062511
+                  {contact.phoneDisplay}
                 </Button>
                 <Button
-                  href="https://wa.me/447467062511"
+                  href={contact.whatsappHref}
                   variant="whatsapp"
                   size="lg"
                 >
@@ -799,7 +806,7 @@ export default function StyleGuidePage() {
         <Section
           id="furniture"
           title="Header & announcement bar"
-          intro="Both carried forward from the live site. Shown here in place; wiring them into the real layout is Prompt 3's job."
+          intro="Both carried forward from the live site, and both now wired into app/layout.tsx — the real ones are at the top of this page. This is the same components in a box, kept as a specimen you can look at without scrolling."
         >
           <div className="border-limestone-200 overflow-hidden rounded-xl border shadow-md">
             <AnnouncementBar />
@@ -810,13 +817,15 @@ export default function StyleGuidePage() {
           </div>
           <Note>
             The bar keeps its sticky behaviour and both conversion links — it is
-            the most-used element on the live site. The nav keeps all eight
-            items, but they now collapse behind a menu button below 1024px:
-            eight items wrapping on a phone currently push the hero off-screen.
-            &ldquo;Locations&rdquo; keeps the live label but points at{" "}
-            <code className="font-mono text-xs">/areas</code>, the route the
-            rebuild plan settled on — worth confirming that split is what you
-            want.
+            the most-used element on the live site, and it is why the header can
+            afford to drop the phone number below 1280px. The nav is down to
+            seven items from the live site&rsquo;s eight: Home is gone (the logo
+            is the home link) and Blog with it, Gallery is added, and
+            &ldquo;Locations&rdquo; is now &ldquo;Areas Covered&rdquo;, so the
+            label finally agrees with{" "}
+            <code className="font-mono text-xs">/areas</code>. Below 1024px they
+            collapse behind a menu button — eight items wrapping on a phone
+            currently push the live hero off-screen.
           </Note>
         </Section>
       </main>

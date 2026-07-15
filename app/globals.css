@@ -228,8 +228,12 @@
 }
 
 @layer utilities {
-  /* Angled two-tone rule used under section headings — echoes the logo's roof
-     pitch, ties page furniture back to the mark. */
+  /* Angled two-tone rule under every section heading, and under the hero
+     headline. This was written to echo the logo's roof pitch; the mark has since
+     lost its roofline and become a shield and a tick, so the relationship is now
+     the other way round — this rule is the only place the roof survives, and it
+     is what carries the trade cue through the page. Keep the angle at 135deg: it
+     is the pitch, not a decoration. */
   .rule-pitch {
     background-image: linear-gradient(
       135deg,
