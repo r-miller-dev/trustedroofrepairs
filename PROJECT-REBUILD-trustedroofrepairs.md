@@ -279,7 +279,7 @@ intro copy per town (not spun), `/areas` hub reachable in one click from every t
 | 2 | Design system | Refined tokens from existing brand colours, `/style-guide` |
 | 3 | Core pages + Gallery | Home, real photo gallery (per-job, from client's own photos), Services, About, Contact |
 | 4 | Local SEO engine | `data/parishes.ts` (Pendle + Craven), `/areas/[slug]`, `/areas` hub |
-| 4b | Service × town matrix | 160 town-specific service pages, health-checks page, pilot-then-scale |
+| 4b | Service × town matrix — **done** | 155 town-specific service pages, health-checks page, original bug fixed |
 | 5 | SEO infrastructure | Metadata, JSON-LD, sitemap, robots |
 | 6 | Forms + integrations | Web3Forms contact form, click-to-call, map |
 | 7 | QA | Responsiveness, Lighthouse, broken-link check |
@@ -648,15 +648,49 @@ new site using GA4 property G-WYY6T9CCRT — reuse that existing logic rather th
 designing new tracking from scratch, it's already well thought through.
 ```
 
+### Prompt 6b — About, FAQ, Reviews (fixing 3 live nav 404s)
+```
+Three nav items have pointed nowhere since Stage 3: Reviews, FAQ, and About. No
+prompt ever built them — worth fixing now, before Prompt 7 tries to sitemap
+"every static page."
+
+/faq — genuine site-level FAQs (service area/towns covered, how quoting works,
+response time, what's included in a callout). Build these only from facts
+already established elsewhere on this site (service pages, the promise section,
+the cherry-picker-hire certification) — nothing new invented here either.
+
+/reviews — do NOT build this as if real reviews exist. Use the exact same
+placeholder treatment already live on the homepage (data/reviews.ts,
+reviewsArePlaceholder-driven visible warning) — this page should be an honest
+extension of that, not a fuller experience that implies more content than
+actually exists. When real reviews eventually replace the placeholders, this
+page and the homepage section should update together (same data source), not
+drift into two different states.
+
+/about — the one that needs the most care. There is still no real founding
+date, "years established" figure, or confirmed insurance/accreditation beyond
+the cherry-picker-hire operator's IPAF/CSCS certification (which is specific to
+that service, not a general roofing accreditation — don't blur the two). Write
+honestly from what's actually confirmed: Colne-based, small-jobs specialist
+positioning, the real work shown in the gallery, the site's established
+promises (answer the phone, honest upfront prices, tidy up after ourselves).
+Do NOT invent a founding date, a "years of experience" figure, or any
+accreditation not already confirmed elsewhere on this site — if you're tempted
+to write something like "established in..." or "with over X years...", stop,
+that's exactly the fabrication this project has avoided everywhere else.
+
+Add all three to sitemap.ts and give each proper unique metadata.
+```
+
 ### Prompt 7 — SEO infrastructure
 ```
-app/sitemap.ts and metadataBase already exist (created ahead of schedule in
-Prompt 3c, to support the gallery's image sitemap entries and canonical URLs —
-it currently only lists routes that exist today). Extend it, don't recreate it:
-add every static page plus every generated /areas/[slug] page from
-data/parishes.ts, and every /services/[slug] and /cherry-picker-hire route as
-those land. Add app/robots.ts allowing all crawling, disallowing /style-guide,
-pointing to the sitemap.
+app/sitemap.ts and metadataBase already exist (built ahead of schedule in
+Prompt 3c, extended since through Prompts 5/ST2/CP1/6/6b — it should now cover
+gallery, areas, the 155 town-service pages, cherry-picker-hire, contact/
+thank-you, and about/faq/reviews). Do a pass to confirm nothing's missing rather
+than assuming — this file has grown incrementally across many prompts and is
+worth actually checking against the real route tree. Add app/robots.ts allowing
+all crawling, disallowing /style-guide, pointing to the sitemap.
 Add lib/seo.ts generating consistent Metadata objects (title template, description,
 canonical URL using https://trustedroofrepairs.uk as the base, OpenGraph tags,
 default social share image) — use across every page.
@@ -696,9 +730,11 @@ scores are reasonable for Performance, Accessibility, Best Practices and SEO. Fi
 anything found. Build app/not-found.tsx as a friendly branded 404 page with links
 back to Home and Areas.
 
-Also flag clearly in your output: the Reviews section is still using placeholder
-testimonials (Dave T./Sarah M./John P., including the "John & Mary P." variant on
-service pages) — this must not go live as real content.
+Also confirm the real reviews (8 genuine testimonials, live since RV1) render
+correctly and consistently on the homepage, /reviews, and anywhere else they
+appear — including the AggregateRating JSON-LD and the areaServed scope fixed
+in Stage 7. This replaces the old placeholder-review check, which no longer
+applies.
 
 Also specifically re-verify the 1024–1279px band (iPad landscape/small laptops) —
 this is where the header falls back to the mobile hamburger menu after the
@@ -992,14 +1028,53 @@ build:
         genuinely localized copy per town, not spun text, same standard already
         established there
 
+- [ ] **Future stage (not yet written): Velux Window Installation as a real
+      dedicated service + full town matrix.** Client-confirmed real active
+      service (not capability-proof-only like the other excluded categories) —
+      carved out of the earlier "no new service pages" decision the same way
+      cherry-picker-hire was. Likely simpler to build than cherry-picker-hire
+      was, since the shared town-service infrastructure (townServicePage.tsx
+      from ST1/ST2) already exists and this service's economics resemble the
+      core roofing services rather than plant hire:
+      - **Geography probably doesn't need its own analysis** — unlike
+        cherry-picker-hire's day-rate travel economics, Velux installation
+        likely just reuses the same 31-town list and tier/copyTone logic
+        already built for gutters/tiles/leaks/chimney/health-checks, rather
+        than needing a fresh distance justification
+      - **Real photo evidence already exists but is currently excluded** — a
+        "Velux" folder sits in gallery-intake among the 16 folders deliberately
+        left out of the gallery. Needs the same treatment CP0 gave
+        cherry-picker-hire: add "velux" as a matchable service keyword, process
+        the folder (HEIC/EXIF-sort/GPS-strip/rename/cap/WebP, using the
+        now-fixed WebP-aware metadata guard), and check whether these photos
+        carry town information (if they're job-specific rather than an
+        accumulated portfolio like cherry-picker-hire's, per-town real photo
+        evidence might actually be possible here, unlike cherry-picker-hire)
+      - **Certification check needed before writing copy** — same discipline
+        as CP1's IPAF/CSCS confirmation before claiming "qualified operator":
+        confirm whether any real Velux-specific installer accreditation is
+        held before the page copy claims anything beyond general competence
+      - **URL structure**: /velux-windows/[town], consistent with the existing
+        pattern
+      - services.ts needs a new entry (id velux-windows, listed: true, href
+        /velux-windows) and a nav item, same as cherry-picker-hire got
+      - **Sequencing note**: this now stacks behind cherry-picker-hire's own
+        deferred per-town pages, both queued for after Prompts 6b–10 finish
+        core launch work. Worth being aware the post-launch backlog is growing,
+        not shrinking, as these real-business-driven additions keep surfacing —
+        not a problem, just worth naming so it's a deliberate queue rather than
+        losing track of how much is actually queued up
+
 - [x] gallery-intake/ — **resolved: created, populated, and processed (386 images
       → 13 jobs, capped to 12/job); Cherry-Picker-Hire folder now also in progress
       via Prompt CP0**
 - [ ] Real founding date / "years established" figure — not yet provided
-- [x] Business email address — **found: info@trustedroofrepairscolne.co.uk in old
-      build script, but on the old domain — confirm it's live before Prompt 6**
+- [x] Business email address — **resolved: info@trustedroofrepairscolne.co.uk
+      confirmed live (old domain, but receiving mail) — used as the Web3Forms
+      receiving address in Prompt 6 and RV1's key-registration instructions**
 - [ ] Check whether trustedroofrepairscolne.co.uk (old domain, 4 variants listed in
       prepare-site.js's oldDomains array) has live redirects worth preserving —
+      the current site itself was likely reached via a prior domain migration
       the current site itself was likely reached via a prior domain migration
 - [ ] Exact base address/postcode
 - [x] Real logo file — **resolved: confirmed none exists, Prompt 2 designs one**
@@ -1009,12 +1084,20 @@ build:
       fake-Trustpilot-badge finding logged below)**
 - [ ] DNS registrar / GSC property check (light-touch, not migration-critical, but
       still needed for go-live per §12)
-- [ ] **Real reviews** to replace the 3 confirmed-placeholder testimonials before
-      launch — source from Google Business Profile/Facebook
+- [x] Real reviews — **fully resolved and verified live: 8 genuine 5-star
+      reviews replacing all 3 invented testimonials, confirmed across
+      homepage/reviews/area pages, AggregateRating JSON-LD in place**
 - [x] Geography table — **resolved: final list confirmed (Pendle + Craven + West
       Yorkshire border + Clitheroe/Preston Tier 2/3 + Blackpool Tier 4), ready for
       Prompt 5**
-- [ ] Web3Forms access key
+- [ ] **Web3Forms access key — action needed from Richard, not Claude Code**:
+      sign up at web3forms.com using info@trustedroofrepairscolne.co.uk (already
+      confirmed live), generate the key, add to .env.local as
+      NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY. Form validates and shows a call/WhatsApp
+      fallback until this is set, doesn't fail silently
+- [ ] Verify GA4 DebugView once the Web3Forms key is set — submit one real test
+      lead through /contact and confirm form_submit then generate_lead both land
+      on property G-WYY6T9CCRT before treating the form as done
 - [ ] Rewrite `_redirects` for the new clean-URL `/areas/[slug]` scheme (old site
       used `.html` extensions and `/locations/<town>.html`)
 - [ ] **Urgent, independent of this rebuild**: get the fabricated Trustpilot badge
@@ -1025,10 +1108,6 @@ build:
 - [x] Old phone number — **resolved: Stage 3 already centralised it, zero old-
       number hits confirmed site-wide, homepage reads from the same shared
       `contact` source as everything else**
-      before the +44 7486 534 895 correction landed
-- [ ] Confirm whether info@trustedroofrepairscolne.co.uk (old domain) is still
-      live before wiring it into Web3Forms in Prompt 6
-- [ ] Check trustedroofrepairscolne.co.uk's old redirects before go-live (§12)
 
 ---
 
@@ -1490,3 +1569,211 @@ build:
   quality all signed off. Template confirmed ready to scale. Prompt ST2 sent:
   generate the remaining 30 towns, repoint /areas/[slug]'s service links (fixing
   the original bug), add all new URLs to the sitemap.
+- **{{date}}** — ST2 done, §11c closed out. All 31 towns × 5 services = 155
+  pages generated and confirmed on disk. Original bug fixed and verified
+  directly (/areas/skipton's 5 service links now resolve to /gutters/skipton
+  etc., not the generic pages). Sitemap correctly cross-products
+  listedServices × parishes, not all services — cherry-picker-hire (has an
+  href, no /[town] route) deliberately excluded rather than generating 31 dead
+  URLs; 155 town-service + existing URLs = 210 total. Tone logic spot-checked
+  across real tier variety from rendered HTML, not source: Colne (home-town
+  framing), Nelson (Tier 1 local), Skipton (Tier 2), Keighley (Tier 3) all read
+  local/same-day; Preston and **Blackpool both confirmed extendedReach**
+  (identical project-based framing, landmarks correctly omitted, "find someone
+  on your doorstep" line present on both) — the specific thing asked to be
+  verified beyond the pilot town, confirmed holding. CTA copy correctly varies
+  by copyTone ("Need gutters in Nelson?" vs "Got gutters planned in
+  Blackpool?"). Health-checks content (signed off in ST1) confirmed flowing
+  correctly through the extendedReach template on Blackpool, not just the local
+  template — good sign the template generalized rather than being tuned to
+  Preston specifically. Zero review/aggregateRating JSON-LD anywhere in the new
+  155 pages, per the standing CLAUDE.md rule. pilotTownSlugs renamed to
+  townSlugs (approved, no external callers). **This is the largest stage of the
+  project, now fully complete.** Site has grown from ~40 to ~210 sitemap URLs.
+  Not yet committed at time of this report.
+  **Now unblocked, not yet scheduled**: the earlier-logged TODO for
+  per-town cherry-picker-hire landing pages was blocked on /areas/[slug] and
+  /cherry-picker-hire both existing — both now do. Worth a real decision on
+  when (or whether) to tackle it, given how much bigger the site already is;
+  not urgent, just no longer technically blocked.
+- **{{date}}** — Decided: defer cherry-picker-hire per-town pages until after
+  Prompts 6–10 ship a working, deployed site — finishing core launch
+  infrastructure (working form, SEO fundamentals, QA, deploy) takes priority
+  over growing content surface further on an unlaunched site. Prompt 6 sent
+  next.
+- **{{date}}** — Prompt 6 done: /contact built (hero, 3 contact-method cards,
+  form, "what happens next" sidebar, service-area list, embedded map, CTA band),
+  LocalBusiness + ContactPage + BreadcrumbList JSON-LD, zero review/
+  aggregateRating verified in rendered HTML. Form has real validation
+  (required + format checks, focus-first-error, aria-invalid/aria-describedby),
+  honeypot, Web3Forms fetch submit, routes to /thank-you (noindex) on success
+  which fires generate_lead — closes the Netlify→Web3Forms swap properly rather
+  than just replacing the submit target. Full analytics.js vocabulary ported
+  verbatim onto G-WYY6T9CCRT (click_call/whatsapp/email/cta/outbound,
+  form_submit, scroll_depth 50/90, generate_lead), mounted once in root layout.
+  **Real catch**: the old site was a traditional MPA, so page_view and scroll
+  listeners fired fresh on every full page load for free; this Next.js app is
+  effectively an SPA after first load, so both needed to be manually re-fired/
+  re-armed on client-side navigation or they'd have silently under-counted
+  after a visitor's first click — not a hypothetical, would have quietly
+  degraded analytics data quality with no error to notice. Phone number
+  decision confirmed correct: 07486 534895 used throughout (matches
+  design-tokens.ts and the WhatsApp number), old 07467 062511 fully retired.
+  Web3Forms key not hardcoded (reads NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY from
+  env) — action item for Richard to register the key under the confirmed-live
+  email and add to .env.local; GA4 DebugView verification with a real test lead
+  also pending before treating this as fully done. Stage doc to follow per
+  convention.
+- **{{date}}** — docs/stage-6-contact-analytics.md written, following house
+  style. Web3Forms key + GA4 verification correctly recorded as pending on
+  Richard, not open code blockers. No new memory entry added — both durable
+  facts worth keeping (email live as of this date, phone standardization)
+  already recorded in code comments and this doc, judged redundant to also
+  memory-store. Prompt 6 fully closed pending Richard's two action items.
+- **{{date}}** — Gap found before handing over Prompt 7: 3 of 8 main nav items
+  (Reviews, FAQ, About) have been live 404s since Stage 3 — nav links existed,
+  no prompt ever built the pages. Same category of bug as the original service
+  ×town issue, different location. Added Prompt 6b to fix all three, each with
+  different constraints: FAQ from already-established facts only; Reviews using
+  the exact same placeholder-with-warning treatment as the homepage (same data
+  source, not a drifted second state); About explicitly warned against
+  inventing a founding date or years-established figure — the oldest unresolved
+  TODO in this project, and an About page is exactly where that temptation
+  would surface. Prompt 7 updated to do a real sitemap audit rather than assume
+  its Prompt 3c origin still covers everything after 5 more prompts' worth of
+  routes were added on top of it.
+- **{{date}}** — Real reviews received: 8 genuine 5-star customer reviews from
+  an old GBP listing (currently being updated as a separate, related task —
+  not blocking this). Confirmed complete set, not filtered from a larger mixed
+  pool, so AggregateRating (5.0, count 8) will be accurate. Two reviews had only
+  relative dates ("38/33 weeks ago") — computed against today (2026-07-16) as
+  approximately 2025-10-23 and 2025-11-27, to be stored as approximate, not
+  false-precision exact dates.
+  **Important finding, documented so it isn't rediscovered as a bug later**:
+  confirmed via search that Google has not displayed star rich-result snippets
+  for "self-serving" reviews (reviews about entity A hosted on entity A's own
+  site, LocalBusiness/Organization schema) since a 2019 policy change, still in
+  force. Adding genuine Review/AggregateRating JSON-LD to this site's own
+  LocalBusiness schema is still worth doing (real content, satisfies Google's
+  requirement that marked-up review content be visibly present on the page,
+  may inform AI Overview context) but will NOT produce visible star ratings in
+  Google Search results next to this site's listing — that only comes from the
+  Google Business Profile itself. Sent to Claude Code to implement with this
+  documented in code/docs so a future person doesn't waste time debugging why
+  stars aren't appearing in search. Not linking to the old GBP listing from the
+  site yet, since it's being updated separately.
+- **{{date}}** — Prompt 6b done (report arrived after RV1 was sent, but reflects
+  work correctly built against the placeholder-review state, before RV1 lands —
+  normal sequencing, not a conflict). All 3 dead nav links (Reviews, FAQ, About)
+  fixed. /reviews extracted the placeholder warning into a shared
+  PlaceholderReviewsNotice used by both /reviews and the homepage TrustSection —
+  one copy of the content, can't drift into two states, and RV1 flipping the
+  flag will update both automatically. No Review/AggregateRating JSON-LD while
+  placeholder, confirmed absent in built HTML. /faq: 8 questions, each answer a
+  single string feeding both the on-page <details> and FAQPage JSON-LD (same
+  no-drift pattern) — the "no minimum job" answer specifically scoped to local
+  towns so it doesn't contradict Tier 4's extendedReach framing, a real
+  cross-page consistency catch. /about: explicitly declines the founding-date/
+  years/insurance/accreditation claims rather than omitting them silently,
+  reuses PromiseSection (single source), and flags the cherry-picker IPAF/CSCS
+  certification as service-specific, not a general roofing accreditation.
+  Side effect: the footer's long-broken /about and /faq links now resolve too.
+  Decided: leave /reviews indexed despite the placeholder state — honest,
+  discloses clearly, no fake schema, and RV1 is already in flight to replace it
+  shortly anyway, not worth a temporary de-index cycle for that short a window.
+- **{{date}}** — Stage 7 (SEO infrastructure) reported done: lib/seo.ts
+  buildMetadata spine (canonical/OG/Twitter across every page via shared
+  helper), defaultShareImage using a real jobsite photo not a branded claims
+  card, businessJsonLd with the real Prompt-2 logo (fixing the old jobsite-
+  photo-as-logo bug), robots.ts, manifest.ts wiring the Prompt-2 icon set,
+  contact's duplicate LocalBusiness collapsed to an @id reference. Sitemap
+  audited against the real route tree, 214 URLs, style-guide/thank-you
+  correctly excluded. **Two open items before this is signed off**: (1) report
+  shows zero review/aggregateRating markup anywhere, meaning reviewsArePlaceholder
+  is apparently still true — need to confirm whether RV1 (real reviews) actually
+  ran, since the last instruction was to run it if it hadn't; (2) areaServed is
+  hardcoded to Tier 1+2 (19 towns), which predates the finalized 4-tier
+  copyTone system from Prompts 5/ST1/ST2 — Tier 3 also uses copyTone "local"
+  (same routine-coverage claim as 1+2), so the schema is narrower than what the
+  Tier 3 town pages themselves assert. Recommended fix: drive areaServed from
+  copyTone === "local" (all of Tiers 1–3) rather than a hardcoded tier cutoff,
+  keeping only Tier 4 (extendedReach) excluded — consistent with what those
+  pages actually claim about themselves.
+- **{{date}}** — RV1 confirmed run and done. All 3 invented testimonials
+  removed, 8 real reviews live, reviewsArePlaceholder = false. Improved on the
+  original instruction: the 2 relative-age reviews stored to month precision
+  ("2025-10"/"2025-11") rather than the false-exact-day dates I'd computed —
+  more honest given "weeks ago" was never day-precise. No per-review location
+  invented (Prestwich stays inside the customer's own quote text, not
+  structured metadata). Verified across homepage/reviews/areas-nelson — zero
+  placeholder notices, consistent everywhere. AggregateRating (5.0/8) + review
+  array added to the site-wide business node only, not duplicated onto the 31
+  town nodes (shared @id) — avoids spammy repetition. No-stars caveat
+  documented in code + stage doc as instructed. **Real catch**: the area-page
+  review section had a town-filter left over from the placeholder system; real
+  reviews aren't town-tagged, so this was removed rather than silently
+  producing empty/broken sections — changed to an honest generic "What our
+  customers say" heading. CLAUDE.md §1 (invented testimonials) to be marked
+  resolved; §2 (fabricated hero trust claims on the LIVE site) confirmed still
+  open — re-flagged directly to Richard as still needing real-world action,
+  independent of and more urgent than this rebuild. Stage 7's areaServed/
+  copyTone fix status unconfirmed by this report — asked separately.
+- **{{date}}** — CLAUDE.md §1 marked resolved (with a was/now record), §2 left
+  open as still-live/still-urgent, correctly untouched since it's outside this
+  rebuild's scope. **Direct confirmation the areaServed fix had genuinely not
+  landed** despite the two prior reports covering the reviews work — lib/seo.ts
+  was still on the hardcoded Tier 1+2 cutoff (19 towns). Now actually applied:
+  driven from parishes.filter(copyTone === "local") instead, matching the same
+  split the area/town pages already use. **New count discrepancy found in this
+  report itself**: claims "29 towns" (Tiers 1-3) while also saying "excludes
+  only the 3 Tier-4 towns" — 29+3=32, not the confirmed 31-town total, and
+  Tier 4 should be 2 (Blackpool, Preston) per Prompt 5's correction, not 3.
+  Asked for direct verification (actual computed array length in the running
+  app) rather than trusting the prose math, consistent with the same discipline
+  Claude Code itself just modeled by refusing to assume the earlier fix had
+  landed. docs/stage-7-seo.md to be updated to match the corrected code.
+- **{{date}}** — Confirmed against live computed data, not prose: 29 + 2 = 31.
+  areaServed correctly excludes exactly 2 Tier 4 towns (Blackpool, Preston),
+  includes 29 (copyTone === "local", Tiers 1-3). docs/stage-7-seo.md's stale
+  "19 towns" references (from the pre-copyTone-fix version) corrected in two
+  places; the placeholder-era "no review/aggregateRating" verification line
+  kept as accurate Stage-7-in-time history with a pointer to Stage 8 where it
+  changed, rather than deleted. Sitemap's separate "31 towns" figure confirmed
+  correct and intentionally different in scope (all towns, for indexability)
+  from areaServed's 29 (excludes Tier 4, for accurate service-area claims) —
+  no conflict, two different purposes. **Stage 7 (SEO infrastructure) is now
+  genuinely, fully complete** — both open items (RV1 live, areaServed/copyTone
+  fix) confirmed with real verification, not assumed from prose. Ready for
+  Prompt 8.
+- **{{date}}** — Session gap; requested a real filesystem/git audit rather than
+  trusting memory of where things stood. Findings, corrected against reality:
+  **(1) Prompt 8 (image migration) genuinely never ran** — only a Stage 3
+  stopgap exists (7 of 11 non-background reference photos copied raw, no
+  resize/WebP/pipeline; scripts/process-legacy-images.ts absent). 4 photos
+  entirely unmigrated: photo-flat-roof-renovation-liquid-coating.webp,
+  photo-moss-clear-moss-removal-before-after.jpg, photo-single-garage-roof-
+  kit.jpg, photo-stone-chimney-stack-slate-roof.jpg. **(2) Naming collision
+  identified, not a real conflict**: this doc's "Prompt 8" (images) and the
+  repo's docs/stage-8-real-reviews.md (= RV1 in this doc's terms) are two
+  different numbering systems that happened to collide — rename the repo doc
+  to avoid future confusion. **(3) The urgent finding: HEAD is still at commit
+  9cb6816 "Stage 5."** Everything from Prompt 6 onward — contact form +
+  analytics (6), About/FAQ/Reviews (6b), all SEO infrastructure including the
+  hard-won areaServed fix (7), and the real-reviews replacement (RV1/"stage-8")
+  — is uncommitted in the working tree. 20 modified tracked files, plus
+  untracked route dirs (about/, contact/, faq/, reviews/, thank-you/),
+  manifest.ts, robots.ts, analytics/contact/reviews components, lib/
+  analytics.ts, lib/seo.ts, .env.example, and 4 stage docs. **This is a real
+  loss risk, not just housekeeping — prioritised over continuing to Prompt 8.**
+  CP1 (cherry-picker-hire) confirmed already committed pre-Stage-5, not part of
+  this at-risk set. **(4) Prompts 9 and 10 confirmed not started** — no
+  app/not-found.tsx, README still the create-next-app default, next.config.ts
+  still the empty scaffold stub. .env.example exists only as a Stage 6 side
+  effect, not deliberate Prompt 10 work.
+  **Corrected sequencing**: commit everything now (logical per-stage commits,
+  matching how Stages 1-5 were already committed individually, not one blob)
+  before anything else — then rename the colliding stage doc — then run the
+  real Prompt 8 — then 9 — then 10. Also noting for future practice: this doc
+  tracks work as *reported*, which isn't the same as work *safely committed* —
+  worth an occasional git-status reality check like this one, not just trusting
+  completion reports.
