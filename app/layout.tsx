@@ -98,13 +98,14 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col">
         {/* The one LocalBusiness (RoofingContractor) node for the whole site,
-            emitted on every page. Defined once in lib/seo.ts — no review or
-            aggregateRating while the testimonials are placeholder (CLAUDE.md). */}
+            emitted on every page. Defined once in lib/seo.ts. Now carries the
+            review + aggregateRating markup, live since the real reviews landed in
+            RV1 (data/reviews.ts, gated on reviewsArePlaceholder). */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdScript(businessJsonLd) }}
         />
-        {/* Seven nav items and a sticky bar sit between the top of the page and
+        {/* Eight nav items and a sticky bar sit between the top of the page and
             the content on every route. Without this, a keyboard or switch user
             tabs through all of it before reaching the hero, every navigation. */}
         <a

@@ -77,7 +77,13 @@ export type ServicePageContent = {
 export const servicePages: ServicePageContent[] = [
   {
     serviceId: "gutters",
-    metaTitle: "Gutter Cleaning & Repairs in Colne",
+    // Distinct from the /gutters/colne town-service page's title, which is
+    // `${formalName} in Colne` = "Gutter Cleaning & Repairs in Colne". Colne is
+    // the home town, so the hub and the Colne town page would otherwise ship the
+    // exact same <title> and compete. The other four services' hub metaTitles
+    // already differ from their formalName; gutters was the one that collided.
+    // "Unblocking" is a real listed offer (downpipe unblocking below), not filler.
+    metaTitle: "Gutter Cleaning, Repairs & Unblocking in Colne",
     metaDescription:
       "Local gutter cleaning and repair services in Colne. We unblock downpipes, clear moss, and fix leaking joints. Get a free quote today.",
     heading: "Gutter Cleaning & Repairs in Colne",

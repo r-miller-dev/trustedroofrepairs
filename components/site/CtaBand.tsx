@@ -28,7 +28,12 @@ export function CtaBand({
         <h2 id="cta-heading" className="text-display-sm text-white">
           {title}
         </h2>
-        <p className="text-brand-100 mx-auto mt-4 mb-10 max-w-2xl text-lg">
+        {/* brand-50, not brand-100: this band is brand-600, and brand-100 on
+            brand-600 is 4.23:1 — under WCAG AA's 4.5:1 for this 18px normal-weight
+            text (flagged by Lighthouse). brand-50 lifts it to ~5.45:1 while staying
+            a shade softer than the white heading. The other on-dark uses of
+            brand-100 sit on brand-900/950, where it clears ~9:1 and is fine. */}
+        <p className="text-brand-50 mx-auto mt-4 mb-10 max-w-2xl text-lg">
           {intro}
         </p>
 
