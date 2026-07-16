@@ -641,9 +641,13 @@ designing new tracking from scratch, it's already well thought through.
 
 ### Prompt 7 — SEO infrastructure
 ```
-Add app/sitemap.ts including every static page plus every generated /areas/[slug]
-page from data/parishes.ts. Add app/robots.ts allowing all crawling, disallowing
-/style-guide, pointing to the sitemap.
+app/sitemap.ts and metadataBase already exist (created ahead of schedule in
+Prompt 3c, to support the gallery's image sitemap entries and canonical URLs —
+it currently only lists routes that exist today). Extend it, don't recreate it:
+add every static page plus every generated /areas/[slug] page from
+data/parishes.ts, and every /services/[slug] and /cherry-picker-hire route as
+those land. Add app/robots.ts allowing all crawling, disallowing /style-guide,
+pointing to the sitemap.
 Add lib/seo.ts generating consistent Metadata objects (title template, description,
 canonical URL using https://trustedroofrepairs.uk as the base, OpenGraph tags,
 default social share image) — use across every page.
@@ -1159,49 +1163,67 @@ build:
   triples from here (plausible over a year of ongoing job photos), move to
   external storage (Vercel Blob/S3/etc.) then — written down now so this isn't
   re-litigated from scratch later. Clear to commit and proceed to Prompt 3c.
-- **{{date}}** — Stage 3b committed (54MB, 143 images, .git 5.4MB → 58.4MB, as
-  predicted for incompressible WebP). `data/gallery.ts` added to `.prettierignore`
-  — it is generated, and Prettier only rewraps each image row onto four lines,
-  costing the one-line-per-image form that makes a re-run's diff readable.
-- **{{date}}** — Prompt 3c done: `/gallery` hub + 14 static `/gallery/[slug]`
-  pages, ImageGallery/ImageObject JSON-LD, `app/sitemap.ts`. Gallery nav item now
-  resolves (was a 404). Verified against the running build, not the source:
-  every job page 200, unknown slug 404 (`dynamicParams = false`), 16 sitemap URLs
-  / 157 image entries, 14/14 unique titles and descriptions, 0 Review or
-  AggregateRating anywhere (CLAUDE.md), no invented dates in schema.
-  **CP1 is not blocked and did not block this**: 3c deliberately does *not* wire
-  `matchedService` to `service.href`, so the `/cherry-picker-hire` forward
-  reference still cannot 404 — matched service/town render as plain text chips.
-  Grepped all 15 rendered pages for the href to confirm rather than reasoning
-  about it. The cross-links onto service/town pages remain Prompt 4/5's job, and
-  CP1 must land before whichever of those wires them.
-  Three things worth recording:
-  (1) `data/gallery.ts` now carries `width`/`height` per image — next/image
-  requires both for a src it can't statically import, and 125 of 143 photos are
-  portrait, so without them every photo would have been cropped to a uniform
-  landscape tile. Images re-encoded byte-identically, so the cap commit stands.
-  (2) Job-page photos use justified flex rows (flex-basis and flex-grow both set
-  to the aspect ratio, so a row scales to one common height) rather than a fixed
-  grid. A fixed grid at natural heights left half-empty cells on the six jobs
-  that mix orientations; cropping instead would take the repair out of frame on
-  the page whose whole purpose is evidence. Caught only by screenshotting it.
-  (3) `siteUrl`/`absoluteUrl` added to lib/design-tokens.ts and `metadataBase`
-  set in app/layout.tsx — without it Next emitted a relative `<link rel=canonical
-  href="/gallery/...">`. `app/sitemap.ts` lists only routes that exist today and
-  is **Prompt 7's to take over**; add each new route as its prompt builds it.
-  **Copy correction**: the generic "12 photos from this job" wording was dropped
-  after CP0's note that `cherry-picker-hire` is an accumulated 2019–2020
-  portfolio across two phones, not one job — gallery.ts records nothing that
-  distinguishes the two, so the wording claims neither. Likewise a town-only
-  match is never described as "Roofing work in X": `dryrods-trawden` is a
-  damp-proofing product, not a roof. Both follow the processing script's own
-  altText rule.
-  **Open question for the client/next prompt**: the hub shows the 14 folders in
-  `data/gallery.ts`, i.e. those matching a service *or* a town. The 16 no-match
-  folders (conservatory roofs, industrial, Velux, eco/rubber roofs — Blackburn,
-  Blackpool, Burnley, Preston, Darwen, Skipton) are still excluded by the
-  script's default scope and are *not* on the site. 3c's framing ("all job
-  folders ... they're still real proof of quality") arguably wants them, but
-  `--all` would add ~192 images and roughly triple the gallery — which is
-  precisely the trigger just set for moving to external storage. Deliberately not
-  done unilaterally; needs a decision.
+- **{{date}}** — Prompt 3c done: /gallery hub + 14 job pages, image sitemap (16
+  URLs, 157 image entries), ImageGallery JSON-LD. Verified against the running
+  build (every job page 200s, unknown slug 404s, 14/14 unique titles/
+  descriptions, zero Review/AggregateRating anywhere) rather than just the
+  source. CP1 confirmed still unblocked — matched service/town render as plain
+  text chips, not links, specifically to avoid a live 404 on /cherry-picker-hire
+  before CP1 builds it; grepped all rendered pages to confirm zero occurrences of
+  that href. Image dimensions (width/height) added as a genuine prerequisite for
+  next/image, not scope creep — 125/143 photos are portrait and would have been
+  cropped to landscape tiles without them; re-encoded byte-identically, Prompt 3b's
+  commit untouched. Photo layout took three attempts (fixed grid → justified flex
+  rows) after screenshots caught dead zones from mixed orientations, then two
+  more render-only bugs (5-per-row shrinking photos to 213px, a 1.3px overflow
+  isolating one photo). Copy corrected against the project's own log: dropped the
+  generic "N photos from this job" line for cherry-picker-hire (it's a 2019–2020
+  portfolio, not one job, per CP0's finding) and corrected "Roofing work in
+  Trawden" for the dryrods folder (damp-proofing product, not roofing).
+  app/sitemap.ts and metadataBase created ahead of schedule (needed for image
+  sitemap entries) — Prompt 7 updated to extend rather than recreate them.
+  **Gallery scope decided**: the 16 folders matching neither service nor town
+  (new towns never assessed for the geography plan — Blackburn, Burnley, Darwen —
+  plus categories deliberately kept out of the site's positioning —
+  conservatory, industrial, Velux, eco/rubber) stay out of the gallery for now.
+  Distinguished from the earlier "show gallery in full" decision, which was about
+  the 13–14 already-scoped jobs, not an open door to any folder in the intake —
+  these would've expanded town and service scope without the deliberate sign-off
+  every other addition (e.g. cherry-picker-hire) went through. Revisit
+  individually if any becomes a real offering later. Repo finished at 58.5MB
+  .git, 54MB gallery images, matching the accepted plan. Ready for Prompt 4.
+- **{{date}}** — Prompt 4 done, chosen ahead of CP1: CP1's forward reference is
+  only latent, whereas the footer on every page was linking to five live 404s.
+  `/services` + `/gutters` + `/broken-tiles` + `/roof-leaks` + `/chimney-repairs`,
+  all static. URLs match the live site (no `/services/` prefix) via a `(services)`
+  route group, so backlinks and bookmarks survive. Shared
+  `components/services/ServicePageLayout.tsx`, copy in `data/service-content.ts`,
+  routes added to sitemap.ts (21 URLs).
+  **The find that mattered**: every service page on the live site closes with a
+  customer quote, and all three are the invented reviews from CLAUDE.md wearing
+  different hats — "Sarah M., Trawden" on gutters, "Dave T., Colne" on tiles,
+  "John & Mary P., Foulridge" on leaks. (That last is why grepping for "John P."
+  under-reports — the live page renders it "John & Mary P.".) None are carried
+  over and **nothing replaces them**: the layout has no testimonial slot at all,
+  not even one behind a flag. data/gallery.ts puts real photographs of that
+  service in the same position instead — evidence rather than a claim — and it
+  fails safe, since no matching job means no section. Verified 0 fabricated
+  quotes across all five rendered pages.
+  Copy is the client's own from the live pages, with three departures, all
+  documented in service-content.ts: UK spelling (live copy is inconsistently
+  American — "specialize"/"localized"/"utilize"); no inline phone numbers (live
+  copy hardcodes the *old* 07467 062511 — numbers now come from `contact`, so
+  they can't rot in prose again — and this also closes the open TODO about the
+  old number, for these pages at least); and chimney-repairs, a third the length
+  of the others live with no FAQs, gets FAQs restating faults that page already
+  describes rather than new capability claims. Meta titles/descriptions are the
+  live site's own: those pages rank on them today and the URLs are preserved
+  precisely so that doesn't reset.
+  Also fixed: gallery hub and service evidence cards put the card border on the
+  `<Link>` rather than the `<li>`, so a job title wrapping to two lines rendered
+  a taller card than its row ("Commercial Gutter Cleaning Bradford" does).
+  Remaining nav/footer 404s are `/areas/*` (Prompt 5) and `/about`, `/contact`,
+  `/faq`, `/reviews` (Prompt 6) — expected, and correctly absent from sitemap.
+  **Next: CP1**, unblocked — certification confirmed, pricing figures are in the
+  prompt, and ServicePageLayout now exists for it to sit alongside. It adds an
+  8th nav item, so re-check the header at 1024–1920px per Stage 3's warning.

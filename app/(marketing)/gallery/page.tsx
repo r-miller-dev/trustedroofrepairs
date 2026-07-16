@@ -70,7 +70,11 @@ export default function GalleryPage() {
                 <li key={job.slug}>
                   <Link
                     href={`/gallery/${job.slug}`}
-                    className="group border-limestone-200 ease-out-soft block overflow-hidden rounded-xl border bg-white shadow-sm transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-offset-[-2px]"
+                    // h-full: the card's border is on this link rather than the
+                    // li, so without it a job whose title wraps to two lines —
+                    // "Commercial Gutter Re Lining Keighley" does — renders a
+                    // taller card than the rest of its row.
+                    className="group border-limestone-200 ease-out-soft block h-full overflow-hidden rounded-xl border bg-white shadow-sm transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-offset-[-2px]"
                   >
                     {/* Fixed 4:5 frame. The covers are a mix of orientations —
                         11 of 14 portrait, being phone shots — and a grid of
