@@ -866,6 +866,31 @@ build:
 
 ## Open TODOs before/during build (do not let these slip)
 
+- [ ] **Future stage (Prompt CP2, not yet written): dedicated per-town SEO
+      landing pages for Operated Cherry Picker Hire**, mirroring the /areas/[slug]
+      pattern already built for roofing. Blocked on two prerequisites landing
+      first: /areas/[slug] (Prompt 5) and /cherry-picker-hire (CP1) both need to
+      exist before this makes sense. Design questions to resolve when it's
+      actually spec'd, not now:
+      - **Geography list may differ from roofing's.** The Tier 4 "Extended Reach,
+        different copy tone" treatment for Blackpool exists because a 38-mile
+        round trip doesn't make sense for a quick gutter clean but does for a
+        day-rate plant hire booking — cherry picker hire may reasonably justify a
+        wider or differently-tiered town list than the roofing pages, not
+        necessarily gated by the same "your local guy" framing concern
+      - **URL structure**: likely /cherry-picker-hire/[town-slug], parallel to
+        /areas/[slug], but worth confirming before Prompt 5's route patterns are
+        locked in as the template to copy
+      - **No per-town real photo evidence available** — the cherry-picker-hire
+        gallery entry (CP0) has no matchedTown (it's a multi-year accumulated
+        portfolio, not tied to one location), so these pages can't do what the
+        roofing area pages do (swap in real local job photos per town) — generic
+        equipment/operator photos only, unless/until town-specific cherry-picker
+        photos exist
+      - **Duplicate-content discipline applies exactly as it did for Prompt 5** —
+        genuinely localized copy per town, not spun text, same standard already
+        established there
+
 - [x] gallery-intake/ — **resolved: created, populated, and processed (386 images
       → 13 jobs, capped to 12/job); Cherry-Picker-Hire folder now also in progress
       via Prompt CP0**
@@ -896,7 +921,10 @@ build:
       DMCC Act 2024 exposure, liability sits with the business, not the developer
 - [ ] Alt text on gallery photos is auto-generated/generic — worth a real
       captioning pass once there's time, not blocking launch
-- [ ] Confirm old phone number (07467 062511) didn't slip into Stage 3's build
+- [ ] Confirm old phone number (07467 062511) didn't slip into Stage 3's
+      homepage build, and that it reads from the same central `contact` source
+      Prompt 4 now uses — **partially resolved: Prompt 4's five service pages
+      now read from a central source, homepage not yet confirmed**
       before the +44 7486 534 895 correction landed
 - [ ] Confirm whether info@trustedroofrepairscolne.co.uk (old domain) is still
       live before wiring it into Web3Forms in Prompt 6
@@ -1192,38 +1220,51 @@ build:
   every other addition (e.g. cherry-picker-hire) went through. Revisit
   individually if any becomes a real offering later. Repo finished at 58.5MB
   .git, 54MB gallery images, matching the accepted plan. Ready for Prompt 4.
-- **{{date}}** — Prompt 4 done, chosen ahead of CP1: CP1's forward reference is
-  only latent, whereas the footer on every page was linking to five live 404s.
-  `/services` + `/gutters` + `/broken-tiles` + `/roof-leaks` + `/chimney-repairs`,
-  all static. URLs match the live site (no `/services/` prefix) via a `(services)`
-  route group, so backlinks and bookmarks survive. Shared
-  `components/services/ServicePageLayout.tsx`, copy in `data/service-content.ts`,
-  routes added to sitemap.ts (21 URLs).
-  **The find that mattered**: every service page on the live site closes with a
-  customer quote, and all three are the invented reviews from CLAUDE.md wearing
-  different hats — "Sarah M., Trawden" on gutters, "Dave T., Colne" on tiles,
-  "John & Mary P., Foulridge" on leaks. (That last is why grepping for "John P."
-  under-reports — the live page renders it "John & Mary P.".) None are carried
-  over and **nothing replaces them**: the layout has no testimonial slot at all,
-  not even one behind a flag. data/gallery.ts puts real photographs of that
-  service in the same position instead — evidence rather than a claim — and it
-  fails safe, since no matching job means no section. Verified 0 fabricated
-  quotes across all five rendered pages.
-  Copy is the client's own from the live pages, with three departures, all
-  documented in service-content.ts: UK spelling (live copy is inconsistently
-  American — "specialize"/"localized"/"utilize"); no inline phone numbers (live
-  copy hardcodes the *old* 07467 062511 — numbers now come from `contact`, so
-  they can't rot in prose again — and this also closes the open TODO about the
-  old number, for these pages at least); and chimney-repairs, a third the length
-  of the others live with no FAQs, gets FAQs restating faults that page already
-  describes rather than new capability claims. Meta titles/descriptions are the
-  live site's own: those pages rank on them today and the URLs are preserved
-  precisely so that doesn't reset.
-  Also fixed: gallery hub and service evidence cards put the card border on the
-  `<Link>` rather than the `<li>`, so a job title wrapping to two lines rendered
-  a taller card than its row ("Commercial Gutter Cleaning Bradford" does).
-  Remaining nav/footer 404s are `/areas/*` (Prompt 5) and `/about`, `/contact`,
-  `/faq`, `/reviews` (Prompt 6) — expected, and correctly absent from sitemap.
-  **Next: CP1**, unblocked — certification confirmed, pricing figures are in the
-  prompt, and ServicePageLayout now exists for it to sit alongside. It adds an
-  8th nav item, so re-check the header at 1024–1920px per Stage 3's warning.
+- **{{date}}** — Prompt 4 done, chosen over CP1 first since the old footer was
+  linking to five live 404s on every page (higher-impact than CP1's still-latent
+  forward reference). /services, /gutters, /broken-tiles, /roof-leaks,
+  /chimney-repairs all live at the same slugs as the current site (route group,
+  no /services/ prefix) — existing backlinks survive. Sitemap at 21 URLs.
+  **Confirmed: fabricated reviews exist on every service page**, not just the
+  homepage — the same three placeholder names (Sarah M./Trawden, Dave T./Colne,
+  "John & Mary P."/Foulridge) reused across gutters/tiles/leaks. The "John & Mary
+  P." variant is worth remembering specifically — a grep for "John P." alone
+  would miss it. None carried over. **Design decision**: ServicePageLayout has no
+  testimonial slot at all (not empty, not flagged) — real gallery photos of that
+  service fill the position instead, or the section is omitted entirely if no
+  matching job exists. Deliberately different from the homepage, which does have
+  a testimonial section with a visible placeholder warning (Stage 3) — both are
+  intentional, not inconsistent by accident.
+  Phone number now reads from a central `contact` source rather than being
+  hardcoded (old site had 07467 062511 hardcoded 6x per page) — closes the open
+  "check old number" TODO for these five pages specifically; homepage (Stage 3)
+  still needs confirming it uses the same central source rather than its own
+  hardcoded value.
+  chimney-repairs page is intentionally shorter than the others (matches the live
+  site) — FAQs restate the real fault/process description rather than inventing
+  capabilities, no years-established figure or accreditation claim added anywhere.
+  Kept the live pages' existing meta titles/descriptions rather than rewriting —
+  these already rank, no reason to reset that. Fixed a card-height bug (border on
+  Link, not li) that also affected the gallery hub.
+  **CP1 confirmed ready** — operator certification sourced (client confirmation
+  on record), ServicePageLayout available to sit alongside it, pricing figures
+  already in the prompt. One live risk carried forward: adding an 8th nav item
+  will likely reintroduce the 1280px header overflow Stage 3 found with seven —
+  Claude Code has already seen the "Get a Quote" button clipping in screenshots,
+  needs re-checking 1024–1920px when CP1 lands, not assumed fixed.
+  Remaining 404s (/areas/*, /about, /contact, /faq, /reviews) are expected —
+  correctly absent from the sitemap until their prompts land.
+- **{{date}}** — File ownership resolved. Discovered PROJECT-REBUILD had
+  quietly become the only home for Stages 3b/3c/4's engineering detail —
+  docs/stage-N-*.md had stalled after Stage 2 (Stage 3, the homepage, has no doc
+  at all, gap predates this fix). A blind "stop editing this file" instruction
+  would have lost that detail on the next reconciled overwrite. Fixed properly:
+  docs/stage-3b-gallery-pipeline.md, stage-3c-gallery-pages.md, and
+  stage-4-service-pages.md written and committed first, preserving the detail
+  (EXIF-guard near-miss, justified-row layout constants, the "John & Mary P."
+  audit trap) that would otherwise have lived nowhere once this file's ownership
+  changed. This doc's copy and the repo's copy confirmed already reconciled —
+  Claude Code has saved the ownership boundary to its own memory (record
+  engineering detail in docs/, only touch this file to overwrite wholesale with a
+  supplied version) so it persists across sessions rather than needing
+  re-establishing each time.
