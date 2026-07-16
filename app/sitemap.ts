@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/design-tokens";
 import { galleryJobs } from "@/data/gallery";
-import { listedServices } from "@/data/services";
+import { services } from "@/data/services";
 
 /**
  * SCOPE — this is not the finished sitemap.
@@ -35,10 +35,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     images: job.images.map((image) => absoluteUrl(image.src)),
   }));
 
-  // Only services with a page of their own. Health checks are described on
-  // /services but have no URL to submit (`href: null`), and an unlisted service
-  // has no page at all — `listedServices` plus the href guard covers both.
-  const servicePages: MetadataRoute.Sitemap = listedServices
+  /**
+   * Every service with a page of its own — which is `href !== null`, not
+   * `listed`. Those came apart at Prompt CP1: cherry-picker-hire is `listed:
+   * false` (it is plant hire, so it stays out of the roofing services grid,
+   * footer and /services) but it has a real page and its own nav item, and it
+   * belongs in the sitemap. Filtering on `listed` would silently omit it.
+   *
+   * Health checks are described on /services and have `href: null`, so the guard
+   * still excludes them — there is no URL to submit.
+   *
+   * The invariant this now leans on: **every service with an href has a page.**
+   * That was false until CP1 — the cherry-picker href was a forward reference to
+   * a route nobody had built. Adding another forward-reference href would put a
+   * 404 in the sitemap, which is worse than omitting the URL entirely.
+   */
+  const servicePages: MetadataRoute.Sitemap = services
     .filter((service) => service.href !== null)
     .map((service) => ({
       url: absoluteUrl(service.href as string),

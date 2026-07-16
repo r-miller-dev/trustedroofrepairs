@@ -4,10 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
-import { contact } from "@/lib/design-tokens";
 import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
-import { CloseIcon, MenuIcon, PhoneIcon } from "@/components/ui/icons";
+import { CloseIcon, MenuIcon } from "@/components/ui/icons";
 
 /**
  * Nav as specified for Prompt 3, which deliberately departs from the live
@@ -20,13 +19,17 @@ import { CloseIcon, MenuIcon, PhoneIcon } from "@/components/ui/icons";
  * - "Gallery" is added, matching §9's route list.
  * - "Locations" becomes "Areas Covered", settling the label/slug mismatch Stage
  *   2 flagged — the label now says what the URL says.
+ * - "Cherry Picker Hire" added by Prompt CP1 — the client wants it as a real,
+ *   visible offering rather than a hidden landing page. See the width note below:
+ *   it is the item that forced the desktop nav to xl.
  *
- * Everything except /services, / and /style-guide 404s until Prompts 4-6 land.
+ * /areas, /reviews, /faq and /about 404 until Prompts 5-6 land.
  */
 const navItems = [
   { label: "Services", href: "/services" },
   { label: "Areas Covered", href: "/areas" },
   { label: "Gallery", href: "/gallery" },
+  { label: "Cherry Picker Hire", href: "/cherry-picker-hire" },
   { label: "Reviews", href: "/reviews" },
   { label: "FAQ", href: "/faq" },
   { label: "About", href: "/about" },
@@ -44,19 +47,32 @@ export function SiteHeader() {
     <header className="border-limestone-200 border-b bg-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 lg:py-4">
         {/* shrink-0: without it the lockup is the first thing flex squeezes, and
-            the business name wraps onto two lines while the nav keeps its width. */}
+            the business name wraps onto two lines while the nav keeps its width.
+
+            The tagline is gone from the header, not merely hidden at a
+            breakpoint. This row is capped at max-w-6xl (1152px) at every viewport
+            width, so "wider screen" never buys it back: the tagline is 293px of a
+            1152px row, and with eight nav items there is no width at which both
+            fit. It reads on the homepage hero and in the footer regardless. */}
         <Link
           href="/"
           className="shrink-0 rounded-lg transition-opacity hover:opacity-90"
           aria-label="Trusted Roof Repairs — home"
         >
-          <Logo taglineClassName="hidden xl:block" />
+          <Logo taglineClassName="hidden" />
         </Link>
 
         {/* Eight items will not fit a phone. The live site wraps them into a
-            six-line block that pushes the hero off-screen; this collapses. */}
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-4 xl:gap-5">
+            six-line block that pushes the hero off-screen; this collapses.
+
+            xl (1280px), not lg (1024px), since CP1 added the eighth item. Eight
+            items need ~688px of nav; at 1024px the row has ~540px for it once the
+            logo and the CTA have taken theirs, so it overflowed by ~150px — no
+            label shortening closes a gap that size. The cost is that 1024-1279px
+            (iPad landscape, small laptops) now gets the mobile menu. That is the
+            price of the eighth item, and it is a real trade, not a free one. */}
+        <nav aria-label="Main" className="hidden xl:block">
+          <ul className="flex items-center gap-4">
             {navItems.map((item) => (
               <li key={item.href}>
                 <Link
@@ -79,20 +95,20 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          {/* The phone number, prominent, as its own header element rather than
-              only in the bar above — it is the primary conversion path for this
-              audience, who will ring rather than fill anything in.
-              xl and up only. Below that the nav's seven items plus the lockup
-              already use the full width, and the sticky announcement bar carries
-              the same number a few pixels above, so nothing is actually lost. */}
-          <a
-            href={contact.phoneHref}
-            data-track="call"
-            className="text-brand-800 hover:bg-brand-50 hidden items-center gap-2 rounded-lg px-2 py-1.5 font-bold whitespace-nowrap transition-colors xl:inline-flex"
-          >
-            <PhoneIcon className="h-4 w-4 shrink-0" />
-            {contact.phoneDisplay}
-          </a>
+          {/* The phone number used to sit here at xl and up. It is gone, and the
+              eighth nav item is only half the reason.
+
+              The other half is that it never worked: at xl this row needed 1232px
+              of a 1152px container, so from 1280px up the header overflowed its
+              own container by 80px — misaligned against every section below it —
+              and at exactly 1280px it clipped "Get a Quote" and gave the whole
+              document a horizontal scrollbar. The Stage 3 fix (hide it below xl)
+              treated the symptom at the narrow end and left the bug at the wide
+              end, where nobody looked.
+
+              Nothing is lost: the sticky announcement bar carries the same
+              number, as a link, a few pixels above this on every route — which
+              the original comment here already conceded. */}
           <Button
             href="/contact"
             size="sm"
@@ -105,7 +121,11 @@ export function SiteHeader() {
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="mobile-nav"
-            className="text-ink-700 hover:bg-limestone-100 -mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg lg:hidden"
+            // xl:hidden must track the nav's own xl breakpoint above. While the
+            // nav was lg and this was lg they agreed by luck; the moment the nav
+            // moved to xl this left 1024-1279px with no navigation whatsoever —
+            // no bar, no menu button.
+            className="text-ink-700 hover:bg-limestone-100 -mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg xl:hidden"
           >
             <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
             {open ? (
@@ -121,7 +141,7 @@ export function SiteHeader() {
         <nav
           id="mobile-nav"
           aria-label="Main"
-          className="border-limestone-200 border-t lg:hidden"
+          className="border-limestone-200 border-t xl:hidden"
         >
           <ul className="mx-auto max-w-6xl px-4 py-2">
             {navItems.map((item) => (
