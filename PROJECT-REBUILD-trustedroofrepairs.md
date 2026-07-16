@@ -704,21 +704,29 @@ metadata icons.
 
 ### Prompt 8 — Image migration
 ```
-Copy the 13 images from reference/ (already descriptively named, no mapping
-needed) into public/images/legacy-raw/ — EXCLUDING background.png and
-background2.png, which are already confirmed to carry fabricated trust claims
-(fake Trustpilot badge, invented "20+ Years Experience") rasterised into the
-pixels; these must never be migrated, already handled during Stage 3.
+This genuinely hasn't run yet, despite what looked like migrated images being
+present. What's actually there is a Stage 3 stopgap: 7 of the 11 non-background
+reference photos were copied raw (byte-for-byte, unoptimized, no WebP) directly
+into public/images/ back in Stage 3 — data/photos.ts already flags this as
+pending. 4 are entirely missing: photo-flat-roof-renovation-liquid-coating.webp,
+photo-moss-clear-moss-removal-before-after.jpg, photo-single-garage-roof-kit.jpg,
+photo-stone-chimney-stack-slate-roof.jpg.
 
-Write a script (scripts/process-legacy-images.ts) that optimizes and resizes the
-remaining images for web (max width 1920px) and outputs to public/images/ as
-WebP (via sharp's .webp(), same approach as the gallery pipeline — smaller
-repo footprint than JPEG at equivalent visual quality; next/image re-encodes to
-the browser's preferred format on delivery regardless, so this is purely about
-what's stored in the repo). Leave .DS_Store behind, don't copy it.
+Do the real version now. Copy all 11 non-background reference images (still
+EXCLUDING background.png and background2.png — fabricated trust claims,
+confirmed at Stage 3, must never be migrated) into public/images/legacy-raw/.
 
-Then update the homepage, service pages, and gallery page to use next/image with
-these real photos instead of placeholders.
+Write scripts/process-legacy-images.ts that optimizes and resizes for web (max
+width 1920px) and outputs to public/images/ as WebP (via sharp's .webp(), same
+approach as the gallery pipeline). Use the same WebP-aware metadata/GPS guard
+already fixed in the gallery pipeline (scripts/process-gallery-photos.ts) —
+don't write a fresh one that could reintroduce the exifr-can't-parse-WebP
+near-miss found there. Leave .DS_Store behind, don't copy it.
+
+Replace the 7 raw stopgap copies with the properly-optimized versions, and add
+the 4 missing photos. Then update the homepage, service pages, and gallery page
+to use next/image with these — remove the Stage 3 stopgap references in
+data/photos.ts's pending-comment once this is genuinely done.
 ```
 
 ### Prompt 9 — Pre-launch QA
@@ -1754,7 +1762,8 @@ build:
   photo-moss-clear-moss-removal-before-after.jpg, photo-single-garage-roof-
   kit.jpg, photo-stone-chimney-stack-slate-roof.jpg. **(2) Naming collision
   identified, not a real conflict**: this doc's "Prompt 8" (images) and the
-  repo's docs/stage-8-real-reviews.md (= RV1 in this doc's terms) are two
+  repo's docs/stage-rv1-real-reviews.md (= RV1 in this doc's terms, renamed
+  from stage-8-real-reviews.md to resolve the collision) are two
   different numbering systems that happened to collide — rename the repo doc
   to avoid future confusion. **(3) The urgent finding: HEAD is still at commit
   9cb6816 "Stage 5."** Everything from Prompt 6 onward — contact form +
@@ -1777,3 +1786,51 @@ build:
   tracks work as *reported*, which isn't the same as work *safely committed* —
   worth an occasional git-status reality check like this one, not just trusting
   completion reports.
+- **{{date}}** — Loss risk resolved. Six commits, in stage order, each matching
+  its own stage doc: Stage 6 (9fb81e4), Stage 6b (e575aa5), Stage 7 (603affc),
+  Stage 8/RV1 (48688f1), plus the log-sync commit and the stage-8→stage-rv1
+  rename commit. 5 files with cross-stage hunks (app/layout.tsx, sitemap.ts,
+  areas/[slug]/page.tsx, TrustSection.tsx, lib/seo.ts) split at the hunk level
+  via git apply --cached — index-only, never touched the working tree, so the
+  actual work was never at risk during the split. Two honest calls flagged
+  rather than papered over: /reviews/page.tsx (a new file) carries its final
+  Stage 8 copy within the Stage 6b commit, since splitting it would have meant
+  inventing an intermediate version that never existed; lib/seo.ts's Stage 8
+  change was purely additive so that one split cleanly, by contrast. Known,
+  accepted trade-off: commits 6/6b/7 don't independently build (later-stage
+  forward-references, e.g. Stage 6's contact page importing Stage 7's
+  buildMetadata) — only the final tree does, which is the validated state.
+  Reconstructing independently-buildable intermediates would have required
+  fabricating file versions that never existed — worse than the trade-off
+  itself. Stale docs/stage-8-real-reviews.md reference in this doc (line ~1757)
+  fixed to point at the renamed stage-rv1-real-reviews.md. **All previously
+  at-risk work now safely committed. Clear to proceed to Prompt 8.**
+- **{{date}}** — Prompt 8 (image migration) genuinely done. Shared WebP
+  metadata guard extracted to scripts/lib/webp-metadata.ts, imported by both
+  the gallery and legacy pipelines instead of risking a second implementation —
+  gallery pipeline confirmed unchanged via dry-run (14 folders, 143 images).
+  process-legacy-images.ts: rotate → resize max 1920 (never upscales) →
+  webp q75/effort6 (matches gallery pipeline settings) → shared guard before
+  disk write. Deliberately skips the gallery pipeline's "drop no-EXIF files"
+  rule — that guards against unattributable downloads, but these 11 are already
+  vetted as the business's own via data/photos.ts, so no-EXIF is expected here,
+  not suspicious. All 11 non-background images migrated, 7 raw stopgap copies
+  removed by the script itself, 4 previously-missing photos now present
+  (photo-flat-roof-renovation-liquid-coating, photo-moss-clear-moss-removal-
+  before-after, photo-single-garage-roof-kit, photo-stone-chimney-stack-slate-
+  roof). Independently verified metadata-free by walking RIFF chunks directly,
+  not trusting the script's own guard. 1385kB → 933kB. data/photos.ts
+  repointed, pending-note replaced. Build passes, and next/image's hard-fail on
+  missing static imports serves as proof every repointed path resolves.
+  **Good catch**: my original Prompt 8 wording incorrectly said to wire these
+  into service pages and the gallery page — those already have their own real
+  per-town/per-service evidence system via data/gallery.ts, and forcing legacy
+  photos in would have undercut it. Correctly declined, left alone. The 4
+  newly-available photos aren't placed anywhere yet — deliberately left as an
+  open content decision rather than unilaterally added to the Trust grid;
+  revisit later if wanted, not blocking.
+  **Corrected a misunderstanding**: docs/stage-*.md files are Claude Code's own
+  autonomous technical record (every prior stage doc was written this way) —
+  only this file is chat-owned. Asked for docs/stage-8-image-migration.md,
+  which also resolves the earlier stage-8 naming collision properly by having
+  "stage-8" finally refer to the actual Prompt 8 content.
