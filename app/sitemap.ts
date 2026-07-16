@@ -12,9 +12,13 @@ import { listedServices, services } from "@/data/services";
  * it, and a sitemap listing only pages that exist is more useful than none.
  *
  * It therefore lists exactly the routes that are built today: the homepage, the
- * gallery, the services, and the areas. /reviews, /faq, /about and /contact are
- * in the header nav but 404 until Prompt 6 lands, and submitting a 404 to Google
- * is worse than omitting it — add each one here as its prompt builds it.
+ * gallery, the services, the areas, /contact, and now /reviews, /faq and /about
+ * — the three nav items that used to 404. Submitting a 404 to Google is worse
+ * than omitting it, so the rule stands: add each route here only once its page
+ * exists. /reviews is included despite showing placeholder testimonials because
+ * the page carries the on-page notice and, crucially, emits NO Review or
+ * AggregateRating JSON-LD (see the page and CLAUDE.md); it is an honest page, so
+ * it is honestly indexable.
  *
  * /style-guide is deliberately absent and should be disallowed in robots.ts when
  * Prompt 7 writes it: it is an internal design reference, not a page for
@@ -119,6 +123,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: absoluteUrl("/contact"),
       changeFrequency: "yearly",
       priority: 0.8,
+    },
+    // The three former nav orphans. /about and /faq are core informational
+    // pages; /reviews is placeholder-only for now but honestly so (see the
+    // SCOPE note above). None change often, so a low changeFrequency is honest.
+    {
+      url: absoluteUrl("/about"),
+      changeFrequency: "yearly",
+      priority: 0.6,
+    },
+    {
+      url: absoluteUrl("/faq"),
+      changeFrequency: "yearly",
+      priority: 0.6,
+    },
+    {
+      url: absoluteUrl("/reviews"),
+      changeFrequency: "monthly",
+      priority: 0.5,
     },
     ...servicePages,
     ...townServicePages,

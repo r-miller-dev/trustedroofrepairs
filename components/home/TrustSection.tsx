@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { reviews, reviewsArePlaceholder } from "@/data/reviews";
 import { workPhotos } from "@/data/photos";
+import { PlaceholderReviewsNotice } from "@/components/reviews/PlaceholderReviewsNotice";
 import { TestimonialCard } from "@/components/ui/Card";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
@@ -28,23 +29,7 @@ export function TrustSection() {
           align="center"
         />
 
-        {reviewsArePlaceholder && (
-          <div
-            role="note"
-            className="border-warning-600/30 bg-clay-50 mx-auto mb-8 max-w-3xl rounded-lg border-l-4 p-4"
-          >
-            <p className="text-clay-600 text-sm font-semibold">
-              Placeholder content — not real customer reviews
-            </p>
-            <p className="text-ink-700 mt-1 text-sm">
-              The three testimonials below are invented and are here only so
-              this section can be designed against realistic content. They must
-              be replaced with genuine, attributable reviews from the Google
-              Business Profile before launch. Publishing them as-is would breach
-              the DMCC Act 2024.
-            </p>
-          </div>
-        )}
+        {reviewsArePlaceholder && <PlaceholderReviewsNotice />}
 
         <ul className="grid gap-6 md:grid-cols-3">
           {reviews.map((review) => (

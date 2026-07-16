@@ -23,7 +23,8 @@ import { CloseIcon, MenuIcon } from "@/components/ui/icons";
  *   visible offering rather than a hidden landing page. See the width note below:
  *   it is the item that forced the desktop nav to xl.
  *
- * /areas, /reviews, /faq and /about 404 until Prompts 5-6 land.
+ * Every item now resolves: /areas landed with Prompt 5, and /reviews, /faq and
+ * /about with Prompt 6. None of these hrefs 404 any longer.
  */
 const navItems = [
   { label: "Services", href: "/services" },
