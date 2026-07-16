@@ -732,14 +732,13 @@ export default function StyleGuidePage() {
               Specimen content — not real reviews.
             </p>
             <p className="text-ink-700 mt-1 text-sm">
-              The three testimonials on the live site (Dave T., Sarah M., John
-              P.) are confirmed placeholders and must not ship. There is
-              deliberately no{" "}
-              <code className="font-mono text-xs">data/reviews.ts</code> yet:
-              creating one would mean writing fake reviews into the repo, where
-              they are one import away from going live. Real reviews from the
-              Google Business Profile create that file. The text below is
-              obviously-fake filler so it cannot be mistaken for the real thing.
+              The real reviews live in{" "}
+              <code className="font-mono text-xs">data/reviews.ts</code> and
+              drive the homepage, <code className="font-mono text-xs">/reviews</code>{" "}
+              and the area pages. The cards below use obviously-fake filler so this
+              style guide exercises the layout (length, wrapping, the empty-star
+              state) without copying genuine customer words out of their source of
+              truth.
             </p>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -748,21 +747,21 @@ export default function StyleGuidePage() {
                 quote:
                   "SPECIMEN TEXT — this is placeholder copy standing in for a real review, so the card can be reviewed at the right length. Roughly two lines is typical.",
                 author: "Example Customer",
-                location: "Placeholder, BB8",
+                date: "2025-06",
                 rating: 5,
               },
               {
                 quote:
                   "SPECIMEN TEXT — a shorter one, to check the card still bottoms out level with its neighbours in a grid.",
                 author: "Example Customer",
-                location: "Placeholder, BB8",
+                date: "2025-03-14",
                 rating: 5,
               },
               {
                 quote:
                   "SPECIMEN TEXT — a four-star example, to check the empty star state is legible against the card. Long enough to wrap onto a third line and push the attribution down.",
                 author: "Example Customer",
-                location: "Placeholder, BB9",
+                date: "2024-11-02",
                 rating: 4,
               },
             ].map((testimonial, i) => (

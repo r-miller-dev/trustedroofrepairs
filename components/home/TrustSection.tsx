@@ -8,15 +8,15 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 /**
  * Trust band — reviews summary plus a grid of real jobsite photos.
  *
- * The reviews here are invented (see data/reviews.ts) and the notice below says
- * so, on the page, in production. That is the point: a warning that only shows
- * in development is a warning that ships. It disappears when
- * `reviewsArePlaceholder` goes false, which is the same edit as putting real
- * reviews in, so the two cannot drift apart.
+ * The reviews here are genuine (see data/reviews.ts), so the placeholder notice
+ * no longer renders. It is still gated on `reviewsArePlaceholder`, not deleted:
+ * if the reviews were ever pulled and the flag flipped back, the warning would
+ * reappear here and on every other review surface at once, and the Review
+ * JSON-LD would drop, all from that one edit.
  *
- * The photos underneath are the honest half of this section. They are the one
- * trust signal on the page that is actually evidence, which is exactly why the
- * band does not lean on the testimonials alone.
+ * The photos underneath remain the evidence half of this section — real jobs,
+ * not showroom shots — so the band pairs what customers say with what the work
+ * actually looks like.
  */
 export function TrustSection() {
   return (

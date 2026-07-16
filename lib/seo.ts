@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { absoluteUrl, contact, siteUrl } from "@/lib/design-tokens";
 import { heroPhoto } from "@/data/photos";
 import { parishes } from "@/data/parishes";
+import { reviews, reviewsArePlaceholder } from "@/data/reviews";
 
 /**
  * The SEO spine. One place that decides how a page's title, canonical, Open
@@ -121,6 +122,59 @@ export function buildMetadata({
 export const businessId = `${siteUrl}/#business`;
 
 /**
+ * `review` + `aggregateRating` for the business node.
+ *
+ * Built from the real, attributable reviews in data/reviews.ts, and gated on the
+ * SAME `reviewsArePlaceholder` flag as the visible cards: while that flag is true
+ * this is an empty object that adds nothing to the schema, because fabricated
+ * structured data is what turns a copy problem into a Google manual action and a
+ * DMCC/CMA matter (CLAUDE.md). It went live only once the flag went false, i.e.
+ * once every review here is genuine. `reviewCount` and `ratingValue` are derived
+ * from the array, not hardcoded, so they cannot drift from what the page shows.
+ *
+ * WHY THE STARS STILL WON'T APPEAR IN SEARCH — and why this markup is correct
+ * anyway. Since a September 2019 policy change (still in force), Google does not
+ * render star rich-result snippets for "self-serving" reviews: reviews about a
+ * business that are hosted on that business's own site. So this AggregateRating,
+ * however genuine and correct, will NOT put gold stars under our result. Do not
+ * spend an afternoon later "debugging" why they don't show — structurally, they
+ * were never going to from on-site markup, regardless of correctness. What DOES
+ * produce visible stars is the Google Business Profile itself, which is a
+ * separate, not-yet-finalised piece (the old listing is mid-update). We include
+ * this markup regardless because it is true, the review text is visibly present
+ * on the page (which is what Google's own guidelines actually require), and it
+ * describes the entity accurately for any consumer — search, assistants, LLMs —
+ * that reads structured data without applying Google's snippet-eligibility rule.
+ */
+const ratingMarkup =
+  reviewsArePlaceholder || reviews.length === 0
+    ? {}
+    : {
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: (
+            reviews.reduce((sum, review) => sum + review.rating, 0) /
+            reviews.length
+          ).toFixed(1),
+          reviewCount: reviews.length,
+          bestRating: 5,
+          worstRating: 1,
+        },
+        review: reviews.map((review) => ({
+          "@type": "Review",
+          author: { "@type": "Person", name: review.author },
+          datePublished: review.date,
+          reviewBody: review.quote,
+          reviewRating: {
+            "@type": "Rating",
+            ratingValue: review.rating,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        })),
+      };
+
+/**
  * The one definition of the business as structured data — a
  * schema.org RoofingContractor (a LocalBusiness subtype). Rendered once, in the
  * root layout, so it appears on every page.
@@ -189,6 +243,7 @@ export const businessJsonLd = {
       "@type": "City",
       name: parish.name,
     })),
+  ...ratingMarkup,
 };
 
 /** Serialises a JSON-LD object for a `<script>` tag, escaping `<` so the block

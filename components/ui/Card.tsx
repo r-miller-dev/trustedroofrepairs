@@ -126,18 +126,46 @@ export function ServiceCard({
 export type Testimonial = {
   quote: string;
   author: string;
-  location: string;
+  /** ISO 8601: `YYYY-MM-DD` when the exact day is known, `YYYY-MM` when only an
+   *  approximate month is (a review that reached us as "38 weeks ago" rather
+   *  than a date — see data/reviews.ts). The card shows month + year for both;
+   *  the JSON-LD publishes this string verbatim as `datePublished`. */
+  date: string;
   /** 1-5. Rendered as filled/empty stars and as text for screen readers. */
   rating: number;
 };
 
+const REVIEW_MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+/** "2025-02-28" / "2025-10" → "February 2025" / "October 2025". Parses the
+ *  YYYY-MM prefix by hand rather than via `new Date` so it is immune to the
+ *  timezone rollover that midnight-UTC parsing can cause, and so month-precision
+ *  strings are handled identically to full dates. */
+function reviewMonth(date: string): string {
+  const [year, month] = date.split("-");
+  return `${REVIEW_MONTHS[Number(month) - 1]} ${year}`;
+}
+
 /**
  * Testimonial card.
  *
- * NOTE: there is no reviews data file yet, and that is deliberate. The three
- * testimonials on the live site (Dave T., Sarah M., John P.) are confirmed
- * placeholders and must not ship as real reviews. When real ones arrive from the
- * Google Business Profile they go in `data/reviews.ts` and feed this component.
+ * Fed by real reviews from `data/reviews.ts`. It shows the reviewer's name and
+ * the month they left the review (there is no per-review location — see that
+ * file). Earlier it carried a warning that these were placeholder; that is gone
+ * because the reviews are now genuine.
  */
 export function TestimonialCard({
   testimonial,
@@ -146,7 +174,7 @@ export function TestimonialCard({
   testimonial: Testimonial;
   className?: string;
 }) {
-  const { quote, author, location, rating } = testimonial;
+  const { quote, author, date, rating } = testimonial;
 
   return (
     <Card className={cn("flex h-full flex-col", className)}>
@@ -171,7 +199,7 @@ export function TestimonialCard({
         </blockquote>
         <figcaption className="border-limestone-200 flex items-baseline gap-2 border-t pt-4">
           <span className="text-ink-900 font-semibold">{author}</span>
-          <span className="text-ink-500 text-sm">{location}</span>
+          <span className="text-ink-500 text-sm">{reviewMonth(date)}</span>
         </figcaption>
       </figure>
     </Card>

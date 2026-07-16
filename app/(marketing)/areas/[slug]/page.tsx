@@ -205,17 +205,16 @@ export default async function AreaPage({ params }: PageProps<"/areas/[slug]">) {
     : fallbackPhoto(parish.slug);
 
   /**
-   * The testimonials this town's own residents left, where the copy claims one.
-   * Falls back to the general set so the band is never empty.
+   * Two reviews for the band on this town page.
    *
-   * All of it is invented today — hence the notice below, and hence no review
-   * markup in the JSON-LD. When real reviews land in data/reviews.ts this filter
-   * starts doing something genuinely useful and the notice disappears on its own.
+   * These are the general, real reviews from data/reviews.ts — not town-scoped.
+   * An earlier version filtered by a per-review `location` in the hope of showing
+   * a town's own residents' words, but the genuine reviews don't carry a
+   * reviewer town (see that file), and inventing one to force a match would be
+   * fabrication. So every town shows the same real set, honestly framed as "our
+   * customers" rather than "people in <town>".
    */
-  const townReviews = reviews.filter(
-    (review) => review.location === parish.name,
-  );
-  const shownReviews = (townReviews.length ? townReviews : reviews).slice(0, 2);
+  const shownReviews = reviews.slice(0, 2);
 
   /**
    * RoofingContractor (a LocalBusiness subtype) + the Service it provides here.
@@ -223,15 +222,18 @@ export default async function AreaPage({ params }: PageProps<"/areas/[slug]">) {
    * `areaServed` is the whole point of the page in structured-data terms: one
    * business, based in Colne, serving this named place.
    *
-   * What is deliberately absent: `aggregateRating` and `review` (placeholder —
-   * see CLAUDE.md; this is the rule Prompt 7 must also hold to), `geo` and a
-   * street address (nothing in `reference/` records them and §0 says do not
-   * invent), `priceRange` and `openingHours` (same). A thinner graph that is
-   * true beats a complete one that isn't.
+   * What is deliberately absent here: `geo` and a street address (nothing in
+   * `reference/` records them and §0 says do not invent), `priceRange` and
+   * `openingHours` (same). A thinner graph that is true beats a complete one
+   * that isn't. `aggregateRating` and `review` are also absent from THIS node on
+   * purpose — not because the reviews are placeholder (they are now real), but
+   * because they live on the canonical business node in lib/seo.ts, which the
+   * root layout renders on every page including this one. Repeating them here
+   * would be a second, partial definition of the same `@id`.
    *
-   * The `@id` is the site-wide business node Prompt 7 will define once; every
-   * town page points at the same one rather than declaring 31 separate
-   * businesses, which is what `areaServed` is for.
+   * The `@id` is that same site-wide business node (lib/seo.ts); every town page
+   * points at the one entity rather than declaring 31 separate businesses, which
+   * is what `areaServed` is for.
    */
   const businessId = absoluteUrl("/#business");
   const jsonLd = {
@@ -461,9 +463,7 @@ export default async function AreaPage({ params }: PageProps<"/areas/[slug]">) {
       >
         <div className="mx-auto max-w-6xl px-4">
           <h2 id="area-reviews-heading" className="text-ink-900 mb-6 text-xl">
-            {townReviews.length
-              ? `What people in ${parish.name} say`
-              : `What our customers say`}
+            What our customers say
           </h2>
 
           {/* Same notice, same reason, same trigger as TrustSection: it is not

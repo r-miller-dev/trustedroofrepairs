@@ -2,25 +2,27 @@
 
 # Pre-launch blockers — do not let these ship
 
-Two things on this site are not true. Both are inherited from the live site, both
-are known, and neither may go live in the rebuild.
+One blocker remains live (§2). §1 is resolved and kept below as a record of what
+the fix was and why, so it can't quietly regress.
 
-## 1. The homepage testimonials are invented
+## 1. The homepage testimonials are invented — RESOLVED
 
-`data/reviews.ts` holds three testimonials (Dave T./Colne, Sarah M./Trawden,
-John P./Foulridge) that the client has confirmed are **placeholder**. They are on
-the live site today; that does not make them real.
+**Was:** `data/reviews.ts` held three testimonials (Dave T./Colne, Sarah
+M./Trawden, John P./Foulridge) the client had confirmed were **placeholder** —
+inherited from the live site, which did not make them real. They were kept only
+so the Trust section could be designed against realistic content, behind a
+`reviewsArePlaceholder` flag that drove a visible on-page notice (in production
+too, because a warning that hides itself in prod is a warning that ships) and
+gated the `Review` / `AggregateRating` JSON-LD off — fake structured data turns a
+copy problem into a Google manual action.
 
-They are kept only so the Trust section can be designed against realistic
-content. `reviewsArePlaceholder` in that file drives a visible on-page notice —
-in production, not just in dev, because a warning that hides itself in prod is a
-warning that ships. Setting it false is the same edit as putting real reviews in.
-
-**Prompt 7 must not emit `Review` or `AggregateRating` JSON-LD while that flag is
-true.** Fake structured data turns a copy problem into a Google manual action.
-
-To clear: source real, attributable reviews from the Google Business Profile or
-Facebook, replace the array, set the flag false.
+**Now:** the placeholders are replaced with the client's complete set of real,
+attributable reviews and `reviewsArePlaceholder` is `false`. That one flag still
+drives all three surfaces together (the on-page notice, and the `review` +
+`aggregateRating` JSON-LD in `lib/seo.ts`), so they cannot drift apart — and it is
+the switch a future editor flips back if the reviews are ever pulled. The header
+comment in `data/reviews.ts` is the authoritative record of the sourcing and the
+date-precision handling. Do not re-introduce the placeholder array.
 
 ## 2. The live hero images carry fabricated trust claims
 
