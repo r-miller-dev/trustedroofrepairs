@@ -1,67 +1,272 @@
 import Image from "next/image";
 import Link from "next/link";
-import { contact } from "@/lib/design-tokens";
+import { absoluteUrl, contact } from "@/lib/design-tokens";
 import type { ListedService } from "@/data/services";
 import type { ServicePageContent } from "@/data/service-content";
 import { galleryJobs } from "@/data/gallery";
+import { homeTown, type Parish } from "@/data/parishes";
 import { Button } from "@/components/ui/Button";
 import { CtaBand } from "@/components/site/CtaBand";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import {
   ArrowRightIcon,
   CheckIcon,
+  MapPinIcon,
   PhoneIcon,
   WhatsAppIcon,
 } from "@/components/ui/icons";
 
 /**
- * The shared shell for the four service pages. Each page is then just its
- * service plus its copy — see data/service-content.ts.
+ * The shared shell for the service pages. Each page is then just its service
+ * plus its copy — see data/service-content.ts.
  *
- * WHERE THE LIVE SITE'S TESTIMONIAL USED TO GO
+ * TWO SHAPES, ONE ARGUMENT. Without `town` this is the plain service page
+ * (/gutters). With `town` it is that same service scoped to one place
+ * (/gutters/preston). The substantive service explanation — why / what's
+ * included / our process / FAQs — is IDENTICAL in both, and is meant to be: it
+ * is the client's approved copy and it is true everywhere. A town page adds
+ * exactly four things around that fixed core, and nothing rewrites it:
  *
- * Every service page on the live site closes with a customer quote, and all
- * three of them are invented (see CLAUDE.md and data/service-content.ts). This
- * layout has no testimonial slot at all — not an empty one, and not one hidden
- * behind a flag. The section in that position instead pulls the real photographs
- * of this service from data/gallery.ts.
+ *   1. an H1 that names the town, and a breadcrumb back to the service page;
+ *   2. a local intro module — distance, landmarks, and copyTone framing — built
+ *      the same honest way as /areas/[slug], from data/parishes.ts;
+ *   3. the town's own job photo in the evidence slot IF one exists for this exact
+ *      service+town pair, otherwise the generic service photos, same as before;
+ *   4. town-scoped meta (in townServicePage.tsx) and Service + LocalBusiness
+ *      JSON-LD whose areaServed is that one town.
  *
- * That is a straight upgrade rather than a compromise. A stranger's quote asks
- * to be believed; a photograph of the actual chimney does not. It also fails
- * safe: if no job in the gallery matches this service, the section renders
- * nothing rather than reaching for filler.
+ * COPYTONE IS NOT OPTIONAL. A Tier-4 town (Preston, Blackpool) is `extendedReach`
+ * in data/parishes.ts: real projects happened there, but it is not routine local
+ * coverage, and "your local Preston roofer, no job too small" would be false at
+ * 28 miles. The intro module below splits on `parish.copyTone` exactly as the
+ * area pages do — extendedReach gets project framing and openly turns small jobs
+ * away; local gets the same-day, no-minimum framing. See townServiceIntro.
+ *
+ * WHERE THE LIVE SITE'S TESTIMONIAL USED TO GO. Every service page on the live
+ * site closes with a customer quote, and all three are invented (see CLAUDE.md
+ * and data/service-content.ts). This layout has no testimonial slot at all — not
+ * an empty one, and not one behind a flag. The section in that position pulls the
+ * real photographs from data/gallery.ts instead: a stranger's quote asks to be
+ * believed; a photograph of the actual chimney does not. It fails safe too — if
+ * no job matches, the section renders nothing rather than reaching for filler.
+ * The JSON-LD carries no `review` or `aggregateRating` for the same reason.
  *
  * Band rhythm follows app/page.tsx: hero limestone-50, argument white,
  * offers limestone-100, evidence white, FAQs limestone-50, then the shared
  * brand-600 close.
  */
+
+/** "Alkincoats Park", "Alkincoats Park or Colne Market", "A, B or C". Matches
+ *  the joiner on /areas/[slug] so landmark phrasing reads identically. */
+function joinLandmarks(landmarks: string[]): string {
+  if (landmarks.length <= 1) return landmarks[0] ?? "";
+  return `${landmarks.slice(0, -1).join(", ")} or ${landmarks.at(-1)}`;
+}
+
+/**
+ * The local intro module's copy. Two shapes, and — as on /areas/[slug] — they
+ * are not variations on each other.
+ *
+ * `extendedReach` is written to turn small jobs away. The only concrete claim it
+ * makes about the town is the one that is true: that projects have happened
+ * there. It never says "we've done {this service} in {town}", because for the
+ * Tier-4 towns the actual evidence is out-of-scope work (industrial roofing in
+ * Preston) that the gallery does not even publish — so the service offer there is
+ * conditional ("we'd be glad to talk it through"), and the honest last line
+ * pointing small jobs elsewhere is the part that must survive any rewrite.
+ *
+ * `local` names landmarks and offers the same quick, no-minimum callout the area
+ * pages promise. The home town (distance 0) gets its own wording rather than
+ * "0 miles away".
+ */
+function townServiceIntro(
+  content: ServicePageContent,
+  parish: Parish,
+): string[] {
+  const noun = content.localNoun;
+
+  if (parish.copyTone === "extendedReach") {
+    return [
+      `We've completed roofing projects in ${parish.name}. It's about ${parish.distanceFromBaseMiles} miles from our base in ${homeTown}, so it isn't somewhere we'd come out to for a small one-off job — but for larger or planned ${noun}, we'd be glad to talk it through.`,
+      `If it's a small day-to-day repair you need in ${parish.name}, you'll be better off with someone on your own doorstep, and we'll say so rather than waste your time.`,
+    ];
+  }
+
+  const landmarks = joinLandmarks(parish.nearbyLandmarks);
+
+  if (parish.distanceFromBaseMiles === 0) {
+    return [
+      `${parish.name} is our home town — we're based right here. If you need ${noun}, we're minutes away, whether you're near ${landmarks} or anywhere else in ${parish.name}, and there's no minimum job.`,
+    ];
+  }
+
+  return [
+    `We're based in ${homeTown}, about ${parish.distanceFromBaseMiles} miles from ${parish.name}, so it's a short run for us. If you're near ${landmarks} and need ${noun}, it's the same quick callout, and there's no minimum job size.`,
+  ];
+}
+
+/**
+ * RoofingContractor (a LocalBusiness subtype) + the Service it provides in this
+ * one town. Modelled on the graph /areas/[slug] emits, and points at the same
+ * site-wide business node (`/#business`) rather than declaring a fresh business
+ * per page — `areaServed` is what scopes it to the town.
+ *
+ * Deliberately absent, same as the area pages: `aggregateRating`/`review` (the
+ * testimonials are placeholder — CLAUDE.md), and `geo`/street address/openingHours
+ * (nothing in reference/ records them; §0 says do not invent).
+ */
+function townServiceJsonLd(
+  service: ListedService,
+  parish: Parish,
+  url: string,
+) {
+  const businessId = absoluteUrl("/#business");
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "RoofingContractor",
+        "@id": businessId,
+        name: "Trusted Roof Repairs",
+        url: absoluteUrl("/"),
+        telephone: contact.phoneDisplay,
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: homeTown,
+          addressRegion: "Lancashire",
+          addressCountry: "GB",
+        },
+        areaServed: {
+          "@type": "Place",
+          name: parish.name,
+        },
+      },
+      {
+        "@type": "Service",
+        name: `${service.formalName} in ${parish.name}`,
+        serviceType: service.formalName,
+        url: absoluteUrl(url),
+        provider: { "@id": businessId },
+        areaServed: {
+          "@type": "Place",
+          name: parish.name,
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: parish.name,
+            addressRegion: parish.county,
+            addressCountry: "GB",
+          },
+        },
+      },
+    ],
+  };
+}
+
 export function ServicePageLayout({
   service,
   content,
+  town,
 }: {
   service: ListedService;
   content: ServicePageContent;
+  /**
+   * The town this service page is scoped to, or undefined for the plain service
+   * page. When set, everything town-specific above switches on; when unset the
+   * page renders exactly as the four original service pages always have.
+   */
+  town?: { parish: Parish; href: string };
 }) {
   const { icon: Icon } = service;
 
-  // Real jobs for this service, newest folder order as gallery.ts lists them.
-  // Capped at three: this is a taster pointing at /gallery, not a second gallery.
-  const evidence = galleryJobs
-    .filter((job) => job.matchedService === service.id)
-    .slice(0, 3);
+  // The town's OWN job for this exact service, if the client has one. `matchedTown`
+  // and `matchedService` are both foreign keys onto their data files; requiring
+  // both is what makes this photo honestly "our {service} work in {town}" rather
+  // than either a job of this kind somewhere else or any job at all in the town.
+  const townJob = town
+    ? galleryJobs.find(
+        (job) =>
+          job.matchedService === service.id &&
+          job.matchedTown === town.parish.slug,
+      )
+    : undefined;
+
+  // Real jobs for this service, newest folder order as gallery.ts lists them,
+  // the town's own job first where there is one. Capped at three: a taster
+  // pointing at /gallery, not a second gallery.
+  const evidence = [
+    ...(townJob ? [townJob] : []),
+    ...galleryJobs.filter(
+      (job) => job.matchedService === service.id && job !== townJob,
+    ),
+  ].slice(0, 3);
+
+  const intro = town ? townServiceIntro(content, town.parish) : null;
 
   return (
     <>
+      {town && (
+        <script
+          type="application/ld+json"
+          // See the gallery route for why `<` is escaped: a literal "</script>"
+          // inside any string would close this tag early. Town names come from
+          // hand-written data/parishes.ts and contain none today — a fact about
+          // the current data, not a guarantee about it.
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(
+              townServiceJsonLd(service, town.parish, town.href),
+            ).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
+
       <section className="pt-band pb-band-sm bg-limestone-50">
         <div className="mx-auto max-w-6xl px-4">
           <div className="max-w-3xl">
-            <span className="text-ink-500 mb-5 inline-flex items-center gap-2 text-sm font-semibold">
-              <Icon className="text-brand-700 h-5 w-5" />
-              {service.formalName}
-            </span>
-            <h1 className="text-display-md">{content.heading}</h1>
+            {town && service.href ? (
+              // On a town page the service name is already in the H1, so the
+              // eyebrow becomes a route back up to the service's own page rather
+              // than repeating the label. Mirrors the breadcrumb on /areas/[slug].
+              <Link
+                href={service.href}
+                className="text-ink-500 hover:text-brand-800 mb-5 inline-flex items-center gap-2 text-sm font-semibold transition-colors"
+              >
+                <ArrowRightIcon className="h-4 w-4 rotate-180" />
+                {service.formalName}
+              </Link>
+            ) : (
+              <span className="text-ink-500 mb-5 inline-flex items-center gap-2 text-sm font-semibold">
+                <Icon className="text-brand-700 h-5 w-5" />
+                {service.formalName}
+              </span>
+            )}
+
+            <h1 className="text-display-md">
+              {town
+                ? `${service.formalName} in ${town.parish.name}`
+                : content.heading}
+            </h1>
             <div className="rule-pitch mt-4 h-1 w-20 rounded-full" />
             <p className="text-ink-700 mt-6 text-lg">{content.standfirst}</p>
+
+            {intro && (
+              // The local module. Kept inside the hero (one band, so the rhythm
+              // below is untouched) but visually set apart from the shared
+              // standfirst, because for an extendedReach town it says something
+              // the standfirst does not: that this isn't small-job country.
+              <div className="border-limestone-200 mt-8 rounded-xl border bg-white p-6 shadow-sm">
+                <h2 className="text-ink-900 mb-3 inline-flex items-center gap-2 text-base font-extrabold">
+                  <MapPinIcon className="text-brand-600 h-5 w-5" />
+                  {town!.parish.copyTone === "extendedReach"
+                    ? `Working in ${town!.parish.name}`
+                    : `Serving ${town!.parish.name}`}
+                </h2>
+                <div className="text-ink-700 space-y-3">
+                  {intro.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button href={contact.phoneHref} size="lg" data-track="call">
@@ -128,8 +333,19 @@ export function ServicePageLayout({
           <div className="mx-auto max-w-6xl px-4">
             <SectionHeading
               id="evidence-heading"
-              title="This job, on real roofs"
-              intro="Photos from jobs of this kind that we've actually done. Taken on site by us, not bought from a stock library."
+              title={
+                townJob
+                  ? `This job, here in ${town!.parish.name}`
+                  : "This job, on real roofs"
+              }
+              intro={
+                townJob
+                  ? // Honest about the town precisely because it can be: this
+                    // photo really is this service, in this town. Same standard
+                    // the area page sets when jobsIn(slug) hits.
+                    `Photos from jobs of this kind that we've actually done — including one here in ${town!.parish.name}. Taken on site by us, not bought from a stock library.`
+                  : "Photos from jobs of this kind that we've actually done. Taken on site by us, not bought from a stock library."
+              }
               align="between"
               action={
                 <Link
@@ -229,7 +445,28 @@ export function ServicePageLayout({
         </div>
       </section>
 
-      <CtaBand title={content.cta.title} intro={content.cta.intro} />
+      <CtaBand
+        title={town ? townCtaTitle(content, town.parish) : content.cta.title}
+        intro={town ? townCtaIntro(town.parish) : content.cta.intro}
+      />
     </>
   );
+}
+
+/** The closing CTA heading on a town page — copyTone-aware, like the area page's. */
+function townCtaTitle(content: ServicePageContent, parish: Parish): string {
+  return parish.copyTone === "extendedReach"
+    ? `Got ${content.localNoun} planned in ${parish.name}?`
+    : `Need ${content.localNoun} in ${parish.name}?`;
+}
+
+/**
+ * The closing CTA intro on a town page. Same copyTone split one last time: an
+ * extendedReach town is asked about a bigger job, a local town is offered the
+ * no-minimum callout.
+ */
+function townCtaIntro(parish: Parish): string {
+  return parish.copyTone === "extendedReach"
+    ? `Tell us what you're planning in ${parish.name} and we'll give you an honest answer on whether we're the right firm for it.`
+    : `Anywhere in ${parish.name}, big job or small, give us a ring and we'll come and have an honest look. No job too small, no pressure.`;
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { contact } from "@/lib/design-tokens";
 import { listedServices } from "@/data/services";
-import { locations } from "@/data/locations";
+import { parishesByTier } from "@/data/parishes";
 import { Logo } from "@/components/ui/Logo";
 import { MapPinIcon, PhoneIcon, WhatsAppIcon } from "@/components/ui/icons";
 
@@ -14,11 +14,16 @@ import { MapPinIcon, PhoneIcon, WhatsAppIcon } from "@/components/ui/icons";
  * section, and duplicating the real footer's links directly above it. One
  * footer, one set of links.
  *
- * Services and areas render from data/services.ts and data/locations.ts, so the
+ * Services and areas render from data/services.ts and data/parishes.ts, so the
  * footer cannot claim a service the site does not have a page for, or a town the
  * Areas band does not list. The live site hard-codes both and they have already
  * drifted (its footer lists four towns, its Areas band lists three, its
  * locations.json has six).
+ *
+ * Tier 1 only — six links, as before. data/parishes.ts holds 31 towns and a
+ * footer that listed all of them would be a sitemap with a phone number at the
+ * top of it. "View all areas" below goes to the hub, which is where the other
+ * 25 live and where every one of them is one click from here.
  *
  * brand-950 rather than brand-900: the Promise band is already brand-900, and
  * the footer needs to read as the end of the page rather than another band.
@@ -69,13 +74,13 @@ export function SiteFooter() {
               Areas Covered
             </h2>
             <ul className="space-y-2.5 text-sm">
-              {locations.map((location) => (
-                <li key={location.slug}>
+              {parishesByTier(1).map((parish) => (
+                <li key={parish.slug}>
                   <Link
-                    href={`/areas/${location.slug}`}
+                    href={`/areas/${parish.slug}`}
                     className="hover:text-limestone-50 transition-colors"
                   >
-                    Roof Repairs {location.name}
+                    Roof Repairs {parish.name}
                   </Link>
                 </li>
               ))}

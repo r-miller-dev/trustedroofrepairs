@@ -4,7 +4,7 @@
  *
  * `matchedService` and `matchedTown` are parsed from the client's own intake
  * folder names. A null means the folder name did not resolve to one of the
- * services in data/services.ts or one of the towns in data/locations.ts, and
+ * services in data/services.ts or one of the towns in data/parishes.ts, and
  * the script declined to guess — resolve those by hand before the gallery
  * routes rely on them.
  *
@@ -31,7 +31,7 @@ export type GalleryJob = {
   title: string;
   /** Service id from data/services.ts, or null if the folder name didn't resolve. */
   matchedService: string | null;
-  /** Town slug from data/locations.ts, or null if the folder name didn't resolve. */
+  /** Town slug from data/parishes.ts, or null if the folder name didn't resolve. */
   matchedTown: string | null;
   coverImage: string;
   images: GalleryImage[];
@@ -214,21 +214,21 @@ export const galleryJobs: GalleryJob[] = [
     slug: "commercial-gutter-re-lining-keighley",
     title: "Commercial Gutter Re Lining Keighley",
     matchedService: "gutters",
-    matchedTown: null,
+    matchedTown: "keighley",
     coverImage: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-1.webp",
     images: [
-      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-1.webp", alt: "Gutter work, photo 1", width: 1920, height: 2560 },
-      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-2.webp", alt: "Gutter work, photo 2", width: 1920, height: 2560 },
-      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-3.webp", alt: "Gutter work, photo 3", width: 1920, height: 2560 },
-      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-4.webp", alt: "Gutter work, photo 4", width: 1920, height: 2560 },
-      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-5.webp", alt: "Gutter work, photo 5", width: 1920, height: 1440 },
-      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-6.webp", alt: "Gutter work, photo 6", width: 1920, height: 2560 },
-      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-7.webp", alt: "Gutter work, photo 7", width: 1920, height: 1440 },
-      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-8.webp", alt: "Gutter work, photo 8", width: 1920, height: 1440 },
-      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-9.webp", alt: "Gutter work, photo 9", width: 1920, height: 2560 },
-      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-10.webp", alt: "Gutter work, photo 10", width: 1920, height: 2560 },
-      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-11.webp", alt: "Gutter work, photo 11", width: 1920, height: 2560 },
-      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-12.webp", alt: "Gutter work, photo 12", width: 1920, height: 2560 },
+      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-1.webp", alt: "Gutter work in Keighley, photo 1", width: 1920, height: 2560 },
+      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-2.webp", alt: "Gutter work in Keighley, photo 2", width: 1920, height: 2560 },
+      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-3.webp", alt: "Gutter work in Keighley, photo 3", width: 1920, height: 2560 },
+      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-4.webp", alt: "Gutter work in Keighley, photo 4", width: 1920, height: 2560 },
+      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-5.webp", alt: "Gutter work in Keighley, photo 5", width: 1920, height: 1440 },
+      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-6.webp", alt: "Gutter work in Keighley, photo 6", width: 1920, height: 2560 },
+      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-7.webp", alt: "Gutter work in Keighley, photo 7", width: 1920, height: 1440 },
+      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-8.webp", alt: "Gutter work in Keighley, photo 8", width: 1920, height: 1440 },
+      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-9.webp", alt: "Gutter work in Keighley, photo 9", width: 1920, height: 2560 },
+      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-10.webp", alt: "Gutter work in Keighley, photo 10", width: 1920, height: 2560 },
+      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-11.webp", alt: "Gutter work in Keighley, photo 11", width: 1920, height: 2560 },
+      { src: "/images/gallery/commercial-gutter-re-lining-keighley/commercial-gutter-re-lining-keighley-12.webp", alt: "Gutter work in Keighley, photo 12", width: 1920, height: 2560 },
     ],
   },
   {
@@ -248,21 +248,21 @@ export const galleryJobs: GalleryJob[] = [
     slug: "liquid-rubber-gutter-re-line-clitheroe",
     title: "Liquid Rubber Gutter Re Line Clitheroe",
     matchedService: "gutters",
-    matchedTown: null,
+    matchedTown: "clitheroe",
     coverImage: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-1.webp",
     images: [
-      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-1.webp", alt: "Gutter work, photo 1", width: 1536, height: 2048 },
-      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-2.webp", alt: "Gutter work, photo 2", width: 1536, height: 2048 },
-      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-3.webp", alt: "Gutter work, photo 3", width: 1536, height: 2048 },
-      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-4.webp", alt: "Gutter work, photo 4", width: 1536, height: 2048 },
-      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-5.webp", alt: "Gutter work, photo 5", width: 1536, height: 2048 },
-      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-6.webp", alt: "Gutter work, photo 6", width: 1536, height: 2048 },
-      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-7.webp", alt: "Gutter work, photo 7", width: 1536, height: 2048 },
-      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-8.webp", alt: "Gutter work, photo 8", width: 1536, height: 2048 },
-      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-9.webp", alt: "Gutter work, photo 9", width: 1536, height: 2048 },
-      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-10.webp", alt: "Gutter work, photo 10", width: 1536, height: 2048 },
-      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-11.webp", alt: "Gutter work, photo 11", width: 1536, height: 2048 },
-      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-12.webp", alt: "Gutter work, photo 12", width: 1536, height: 2048 },
+      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-1.webp", alt: "Gutter work in Clitheroe, photo 1", width: 1536, height: 2048 },
+      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-2.webp", alt: "Gutter work in Clitheroe, photo 2", width: 1536, height: 2048 },
+      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-3.webp", alt: "Gutter work in Clitheroe, photo 3", width: 1536, height: 2048 },
+      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-4.webp", alt: "Gutter work in Clitheroe, photo 4", width: 1536, height: 2048 },
+      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-5.webp", alt: "Gutter work in Clitheroe, photo 5", width: 1536, height: 2048 },
+      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-6.webp", alt: "Gutter work in Clitheroe, photo 6", width: 1536, height: 2048 },
+      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-7.webp", alt: "Gutter work in Clitheroe, photo 7", width: 1536, height: 2048 },
+      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-8.webp", alt: "Gutter work in Clitheroe, photo 8", width: 1536, height: 2048 },
+      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-9.webp", alt: "Gutter work in Clitheroe, photo 9", width: 1536, height: 2048 },
+      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-10.webp", alt: "Gutter work in Clitheroe, photo 10", width: 1536, height: 2048 },
+      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-11.webp", alt: "Gutter work in Clitheroe, photo 11", width: 1536, height: 2048 },
+      { src: "/images/gallery/liquid-rubber-gutter-re-line-clitheroe/liquid-rubber-gutter-re-line-clitheroe-12.webp", alt: "Gutter work in Clitheroe, photo 12", width: 1536, height: 2048 },
     ],
   },
   {

@@ -18,9 +18,7 @@
  * cover, and none of it has anywhere to link to. Those folders are still
  * reported every run so they don't quietly disappear; `--all` processes them.
  *
- * Town matching is worth re-running once the Tier 1/2/3 geography in §6 of the
- * rebuild plan lands, since it adds Keighley, Skipton and Clitheroe — several
- * of today's misses resolve themselves at that point.
+ * ...with one exception, which is EXCLUDED_JOBS. Read that before adding a town.
  *
  * WHY THE EXIF HANDLING LOOKS PARANOID
  *
@@ -66,7 +64,7 @@ import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import exifr from "exifr";
 import sharp from "sharp";
-import { locations } from "../data/locations.ts";
+import { parishes } from "../data/parishes.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const intakeDir = join(root, "gallery-intake");
@@ -183,8 +181,8 @@ const SERVICE_LABELS: Record<string, string> = {
  */
 const JOB_PHOTO_LIMIT = numericFlag("limit", 12);
 
-/** Tokens that mean the *next* word is a street, not a town. */
-const STREET_TOKENS = new Set([
+/** Tokens that mean the *previous* word is a street, not a town. */
+const STREET_TOKENS = [
   "road",
   "rd",
   "street",
@@ -196,6 +194,36 @@ const STREET_TOKENS = new Set([
   "drive",
   "way",
   "close",
+] as const;
+
+/** Matches the remainder of a slug that begins with a street word, i.e. what
+ *  follows a town name that is really a street name. */
+const STREET_FOLLOWS = new RegExp(`^-(?:${STREET_TOKENS.join("|")})(?:-|$)`);
+
+/**
+ * Folders that resolve to a service or a town but are deliberately NOT published.
+ *
+ * These are the "out by decision" folders from the stage-3b sign-off: work the
+ * business really did but does not sell — conservatory roofs, industrial roofs,
+ * rubber systems. Each was signed off as out, individually, the same route
+ * `cherry-picker-hire` took to get in.
+ *
+ * They need naming explicitly because `inScope` is `service || town`, so the
+ * moment data/parishes.ts added Skipton, Clitheroe, Blackpool and Preston, all
+ * five of these started matching a town and would have published themselves —
+ * silently reversing a decision nobody revisited, tripling the gallery, and
+ * putting conservatory and industrial jobs on a site that offers neither.
+ *
+ * A folder listed here is reported every run under its own heading, so "out"
+ * stays visible rather than becoming "forgotten". To publish one: get the
+ * sign-off, then delete the line.
+ */
+const EXCLUDED_JOBS = new Set([
+  "conservatory-roof-blackpool",
+  "industrial-roof-repairs-preston",
+  "kitchen-roof-clitheroe",
+  "roofing-work-skipton",
+  "fire-stone-rubber-roof-skipton",
 ]);
 
 type JobFolder = {
@@ -252,13 +280,32 @@ function titleCase(slug: string): string {
     .join(" ");
 }
 
-/** Towns from data/locations.ts, longest slug first so multi-word names win. */
-const townIndex = [...locations]
-  .map((location) => ({ slug: location.slug, name: location.name }))
+/** Towns from data/parishes.ts, longest slug first so multi-word names win. */
+const townIndex = [...parishes]
+  .map((parish) => ({ slug: parish.slug, name: parish.name }))
   .sort((a, b) => b.slug.length - a.slug.length);
 
+/**
+ * Where `townSlug` appears in `slug`, and whether each appearance is really a
+ * street name.
+ *
+ * A town name sitting immediately before Rd/Road/Lane is a street, not the job's
+ * location — `VeluxWindowsKeighleyRdColne` is a Colne job on Keighley Road.
+ *
+ * The lookahead matters: `(-|$)` would consume the separator and hide an
+ * adjacent match. The leading `(?:^|-)` anchors to a token start, so "blacko"
+ * cannot match inside "blackburn" — which it must not, because
+ * `ConservatoryRoofBlackburn` is a Blackburn job and Blackburn is not a town
+ * this site covers.
+ */
+function townOccurrences(slug: string, townSlug: string): boolean[] {
+  const pattern = new RegExp(`(?:^|-)${townSlug}(?=-|$)`, "g");
+  return [...slug.matchAll(pattern)].map((match) =>
+    STREET_FOLLOWS.test(slug.slice(match.index + match[0].length)),
+  );
+}
+
 function matchJob(slug: string): Matched {
-  const tokens = slug.split("-");
   const notes: string[] = [];
 
   const services = new Set<string>();
@@ -279,9 +326,26 @@ function matchJob(slug: string): Matched {
     );
   }
 
-  const towns = townIndex.filter(({ slug: townSlug }) =>
-    new RegExp(`(^|-)${townSlug}(-|$)`).test(slug),
-  );
+  /**
+   * A town counts only where it is named as a place. A town whose EVERY
+   * appearance is a street name is discarded outright, not merely noted.
+   *
+   * The old code noted it and kept the match, which was survivable only because
+   * none of the six towns in the retired data/locations.ts had a street twin in
+   * the intake. data/parishes.ts adds Keighley — and `VeluxWindowsKeighleyRdColne`
+   * then matched Keighley AND Colne, went ambiguous, and dropped to `town: null`.
+   * That job has been correctly tagged Colne since the first run; expanding the
+   * geography must not un-tag it.
+   */
+  const towns = townIndex.filter(({ slug: townSlug, name }) => {
+    const occurrences = townOccurrences(slug, townSlug);
+    if (occurrences.length === 0) return false;
+    if (occurrences.every(Boolean)) {
+      notes.push(`"${name}" here is a street name, not the town — ignored`);
+      return false;
+    }
+    return true;
+  });
 
   let town: string | null = null;
   if (towns.length === 1) {
@@ -290,24 +354,6 @@ function matchJob(slug: string): Matched {
     notes.push(
       `town ambiguous — matched ${towns.map((t) => t.name).join(" + ")}`,
     );
-  }
-
-  // A town name sitting immediately before Rd/Road/Lane is a street, not the
-  // job's location — "VeluxWindowsKeighleyRdColne" is a Colne job on Keighley
-  // Road. Harmless while the six towns in locations.ts have no street twins,
-  // but the Tier 1/2/3 expansion in §6 of the rebuild plan adds Keighley, and
-  // this becomes a live mis-tagging bug the day that lands.
-  for (const [index, token] of tokens.entries()) {
-    const next = tokens[index + 1];
-    if (
-      next &&
-      STREET_TOKENS.has(next) &&
-      townIndex.some((t) => t.slug === token)
-    ) {
-      notes.push(
-        `"${titleCase(token)} ${titleCase(next)}" looks like a street, not a town`,
-      );
-    }
   }
 
   return { service, town, notes };
@@ -596,15 +642,18 @@ async function main() {
 
   // ---- report -------------------------------------------------------------
 
-  const clean = entries.filter(
+  const excluded = entries.filter((e) => EXCLUDED_JOBS.has(e.job.slug));
+  const considered = entries.filter((e) => !EXCLUDED_JOBS.has(e.job.slug));
+
+  const clean = considered.filter(
     (e) => e.matched.service && e.matched.town && e.ordered.length,
   );
-  const partial = entries.filter(
+  const partial = considered.filter(
     (e) =>
       (e.matched.service || e.matched.town) &&
       !(e.matched.service && e.matched.town),
   );
-  const unmatched = entries.filter(
+  const unmatched = considered.filter(
     (e) => !e.matched.service && !e.matched.town,
   );
 
@@ -625,6 +674,7 @@ async function main() {
 
   const inScope = (e: Entry) =>
     e.ordered.length > 0 &&
+    !EXCLUDED_JOBS.has(e.job.slug) &&
     (includeUnmatched || Boolean(e.matched.service || e.matched.town));
 
   // Counted off the intake, not off `ordered` — the latter is post-cap and
@@ -644,6 +694,15 @@ async function main() {
     `\nNO MATCH (${unmatched.length})${includeUnmatched ? "" : " — not processed, pass --all to include"}`,
   );
   unmatched.forEach((e) => console.log(line(e)));
+
+  // Printed even though nothing here is processed, and NOT suppressed by --all:
+  // these are out by a decision someone made, not by failing to match, so the
+  // way back in is a sign-off and an edit to EXCLUDED_JOBS. Listing them every
+  // run is what stops "out by decision" quietly becoming "forgotten about".
+  console.log(
+    `\nEXCLUDED BY DECISION (${excluded.length}) — work the site does not sell; see EXCLUDED_JOBS`,
+  );
+  excluded.forEach((e) => console.log(line(e)));
 
   const selected = entries.filter(inScope);
   console.log(
@@ -742,7 +801,7 @@ async function main() {
  *
  * \`matchedService\` and \`matchedTown\` are parsed from the client's own intake
  * folder names. A null means the folder name did not resolve to one of the
- * services in data/services.ts or one of the towns in data/locations.ts, and
+ * services in data/services.ts or one of the towns in data/parishes.ts, and
  * the script declined to guess — resolve those by hand before the gallery
  * routes rely on them.
  *
@@ -769,7 +828,7 @@ export type GalleryJob = {
   title: string;
   /** Service id from data/services.ts, or null if the folder name didn't resolve. */
   matchedService: string | null;
-  /** Town slug from data/locations.ts, or null if the folder name didn't resolve. */
+  /** Town slug from data/parishes.ts, or null if the folder name didn't resolve. */
   matchedTown: string | null;
   coverImage: string;
   images: GalleryImage[];

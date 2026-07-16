@@ -53,6 +53,14 @@ export type ServicePageContent = {
   metaDescription: string;
   /** H1. Deliberately not the card title — this is the page's own heading. */
   heading: string;
+  /**
+   * A lower-case noun phrase for this service, for use mid-sentence in the
+   * town-page intro module ("...if you need gutter cleaning and repairs..."). It
+   * is NOT the formalName lower-cased: "gutter cleaning & repairs" reads as a
+   * heading, not as something you slot into a sentence, and the ampersand is
+   * wrong in prose. Kept honest — it names the service, it claims nothing.
+   */
+  localNoun: string;
   /** Hero paragraph, under the H1. */
   standfirst: string;
   /** The "why this matters" argument. */
@@ -73,6 +81,7 @@ export const servicePages: ServicePageContent[] = [
     metaDescription:
       "Local gutter cleaning and repair services in Colne. We unblock downpipes, clear moss, and fix leaking joints. Get a free quote today.",
     heading: "Gutter Cleaning & Repairs in Colne",
+    localNoun: "gutter cleaning and repairs",
     standfirst:
       "Water overflowing? Grass growing in your gutters? We safely clear blockages and fix annoying drips to protect your home from damp. Fast, friendly, and affordable.",
     why: {
@@ -142,6 +151,7 @@ export const servicePages: ServicePageContent[] = [
     metaDescription:
       "Fast, local replacement of slipped slates and broken roof tiles in Colne. We match your tiles, fix the problem quickly, and provide photo proof. Get a free quote.",
     heading: "Slipped & Broken Tile Repairs in Colne",
+    localNoun: "slipped and broken tile repairs",
     standfirst:
       "Found a piece of slate on your patio after high winds? A single missing tile leaves your roof exposed. We replace individual tiles fast — because no job is too small.",
     why: {
@@ -211,6 +221,7 @@ export const servicePages: ServicePageContent[] = [
     metaDescription:
       "Got a small roof leak in Colne? We specialise in finding and fixing minor leaks fast. Flat roof patches, lead flashing repair, and leak detection. Free quotes.",
     heading: "Small Roof Leak Detection & Repair",
+    localNoun: "small roof leak repairs",
     standfirst:
       "Brown stain on the ceiling? Puddle in the garage? Don't panic. We specialise in finding and fixing the small, tricky leaks that other Colne roofers ignore. Fast fixes, honest prices.",
     why: {
@@ -286,6 +297,7 @@ export const servicePages: ServicePageContent[] = [
     metaDescription:
       "Targeted chimney and flashing repairs in Colne, Nelson and nearby areas. Stop chimney-related roof leaks quickly with clear, honest quotes.",
     heading: "Chimney & Flashing Repairs",
+    localNoun: "chimney and flashing repairs",
     standfirst:
       "Small chimney defects can cause repeat leaks. We diagnose and repair them quickly, before water damage spreads.",
     why: {
@@ -347,6 +359,92 @@ export const servicePages: ServicePageContent[] = [
       title: "Need chimney repair advice today?",
       intro:
         "Call or WhatsApp us some photos and we will guide you on the next step.",
+    },
+  },
+  {
+    // The one page here without a live-site predecessor. Health checks are a real
+    // service the client sells (data/services.ts) and the live site refers to
+    // them — the broken-tiles page offers "a swift roof health check ... we will
+    // take photos of any issues we find and show you what needs fixing before any
+    // work begins", and the services grid card is the client's own wording. This
+    // page is built out from those sentences and the site's established, repeated
+    // promises (photos-first, no minimum job, no pressure, "we'll tell you if you
+    // don't need work"). It introduces no new capability and, per the provenance
+    // note above, no years-established figure, insurance claim, accreditation or
+    // rating — a health check is the one page where "we'll tell you it's fine and
+    // you've lost nothing" is the whole pitch, so there is nothing to inflate.
+    serviceId: "health-checks",
+    metaTitle: "Roof Health Checks in Colne",
+    metaDescription:
+      "Honest roof health checks in Colne. We get up, take photos of anything we find, and tell you plainly what needs doing — and what doesn't. No pressure, no minimum job.",
+    heading: "Roof Health Checks",
+    localNoun: "roof health checks",
+    standfirst:
+      "Not sure what's going on up there after a storm? We'll get up, take a proper look, and send you photos of anything we find — so you know where you stand, with no pressure to book any work.",
+    why: {
+      title: "Why a regular check is worth it",
+      body: [
+        "You can't see your own roof. Most problems — a slipped tile, a hairline crack in the flashing, moss starting to lift the edges — sit out of sight until the first damp patch shows on a ceiling, by which point the cheap fix has quietly become an expensive one.",
+        "A quick look once a year, and after any bad storm, catches the small stuff while it is still small. That is the whole point of a health check: not to sell you a roof, but to tell you honestly whether you need anything doing at all.",
+      ],
+    },
+    offers: {
+      title: "What a health check covers",
+      intro:
+        "We look over the parts of a roof that actually cause trouble, and photograph whatever we find.",
+      items: [
+        {
+          title: "Tiles & slates",
+          body: "We look for slipped, cracked or missing tiles and slates, and anything sitting out of line that the next bit of wind could take with it.",
+        },
+        {
+          title: "Flashing & chimney",
+          body: "The lead around the chimney and in the valleys is where a lot of leaks start. We check it's sound and properly bedded in, and photograph anything lifted or cracked.",
+        },
+        {
+          title: "Gutters & fixings",
+          body: "Blocked, sagging or leaking gutters, and the brackets holding everything up. Small things that turn into damp on the wall if they're left too long.",
+        },
+      ],
+    },
+    pitch: {
+      title: "Photos first, honest answer second",
+      body: [
+        "Every check ends the same way: photos of anything we found, sent to your phone, and a plain-English answer on what — if anything — needs doing. You can't see the top of your own roof, so we make sure you can see exactly what we're talking about.",
+        "If your roof is sound, we'll say so and you've lost nothing. If it needs a small repair, you'll have the photos to decide in your own time. Either way there's no pressure and no minimum job.",
+      ],
+      points: [
+        "Photos of everything we find, sent to your phone.",
+        "A straight answer — including “it's fine, leave it”.",
+        "No pressure, no minimum job, no hard sell.",
+      ],
+    },
+    faqs: [
+      {
+        question: "What does a roof health check involve?",
+        answer:
+          "We access the roof safely, look over the tiles, flashing, chimney and gutters, and photograph anything that needs attention. Then we talk you through what we found and what, if anything, is worth doing. It's a check, not a sales visit.",
+      },
+      {
+        question: "How often should I have my roof checked?",
+        answer:
+          "Once a year is plenty for most homes, ideally in autumn before the wet weather sets in. It's also worth a look after any bad storm — high winds are what move tiles and lift flashing in the first place.",
+      },
+      {
+        question: "What happens if you find something wrong?",
+        answer:
+          "We'll show you photos of it and give you an honest view on how urgent it is. Some things need sorting quickly; plenty can wait. We won't talk you into work you don't need — most of what we find turns out to be a small, targeted repair rather than a new roof.",
+      },
+      {
+        question: "Do I have to book repairs if you find a problem?",
+        answer:
+          "No. The check stands on its own. You keep the photos and decide in your own time, whether that's with us or with anyone else.",
+      },
+    ],
+    cta: {
+      title: "Want an honest look at your roof?",
+      intro:
+        "Call or WhatsApp us and we'll arrange a roof health check — photos, a straight answer, and no pressure to book anything.",
     },
   },
 ];

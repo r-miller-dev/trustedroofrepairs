@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { contact } from "@/lib/design-tokens";
-import { homeTown } from "@/data/locations";
+import { homeTown } from "@/data/parishes";
 import { heroPhoto } from "@/data/photos";
 import { Button } from "@/components/ui/Button";
 import {

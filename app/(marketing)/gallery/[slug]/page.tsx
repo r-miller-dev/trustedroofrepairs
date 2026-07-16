@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { absoluteUrl } from "@/lib/design-tokens";
 import { galleryJobs, type GalleryJob } from "@/data/gallery";
-import { locations } from "@/data/locations";
+import { parishBySlug } from "@/data/parishes";
 import { services } from "@/data/services";
 import { CtaBand } from "@/components/site/CtaBand";
 import { ArrowRightIcon } from "@/components/ui/icons";
@@ -39,7 +39,7 @@ function serviceName(id: string | null): string | null {
 
 function townName(slug: string | null): string | null {
   if (!slug) return null;
-  return locations.find((location) => location.slug === slug)?.name ?? null;
+  return parishBySlug(slug)?.name ?? null;
 }
 
 const photoCount = (job: GalleryJob) =>

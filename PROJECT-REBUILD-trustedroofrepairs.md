@@ -148,6 +148,14 @@ bottom of this file after each stage (§10 prompts) is completed and reviewed.
   Prompt 5, sourced from real local knowledge (Wikipedia, council sites), not
   filler text repeated with the town name swapped in.
 
+**SUPERSEDED — see Prompt 5 completion log entry below.** The table above was
+the pre-build draft and has known errors (Craven/Pendle county mislabeling,
+Newchurch-in-Pendle listed as separate from Goldshaw Booth, Preston's distance
+wrong, two defunct parish names). `data/parishes.ts` — built with real research,
+not the estimates below — is now the authoritative town list at **31 towns**,
+not 32. Don't use the table below for anything except historical context on how
+the scope was originally reasoned about.
+
 **No-CMS assumption:** carried forward — content doesn't change often enough to
 justify a CMS at this business's size. Flag as a bolt-on option later if the client
 wants to self-edit content.
@@ -271,6 +279,7 @@ intro copy per town (not spun), `/areas` hub reachable in one click from every t
 | 2 | Design system | Refined tokens from existing brand colours, `/style-guide` |
 | 3 | Core pages + Gallery | Home, real photo gallery (per-job, from client's own photos), Services, About, Contact |
 | 4 | Local SEO engine | `data/parishes.ts` (Pendle + Craven), `/areas/[slug]`, `/areas` hub |
+| 4b | Service × town matrix | 160 town-specific service pages, health-checks page, pilot-then-scale |
 | 5 | SEO infrastructure | Metadata, JSON-LD, sitemap, robots |
 | 6 | Forms + integrations | Web3Forms contact form, click-to-call, map |
 | 7 | QA | Responsiveness, Lighthouse, broken-link check |
@@ -688,7 +697,14 @@ anything found. Build app/not-found.tsx as a friendly branded 404 page with link
 back to Home and Areas.
 
 Also flag clearly in your output: the Reviews section is still using placeholder
-testimonials (Dave T./Sarah M./John P.) — this must not go live as real content.
+testimonials (Dave T./Sarah M./John P., including the "John & Mary P." variant on
+service pages) — this must not go live as real content.
+
+Also specifically re-verify the 1024–1279px band (iPad landscape/small laptops) —
+this is where the header falls back to the mobile hamburger menu after the
+8-nav-item rebuild for CP1. Confirm the menu opens, lists all 8 items, and every
+item reaches its page — this was working when last checked but deserves a
+deliberate re-check here rather than assuming it survived everything built since.
 ```
 
 ### Prompt 10 — Deployment prep
@@ -846,6 +862,91 @@ repositioning of the brand — keep that distinction clear in how the page reads
 but it's a real nav item, not a hidden page.
 ```
 
+## 11c. Service × Town landing page matrix
+
+**Bug that surfaced this**: clicking a service link from any `/areas/[slug]` page
+led to the generic service page, which is explicitly titled "...in Colne" — a
+Preston visitor clicking "Gutter Cleaning & Repairs" landed on a page naming the
+wrong town. Root cause: Prompt 4 built one page per service, not one per
+service-per-town, so there was never a Preston-specific gutters page to link to.
+
+**Scope, client-confirmed**: full matrix, all towns including Tier 4, and a new
+dedicated page for General Roof Health Checks (previously overview-only). That's
+**5 services × 31 towns (post-correction final count — see Prompt 5 completion
+log entry below for the 5 corrections applied) = 155
+town-service pages**, plus the 5 generic service pages — the single largest stage
+of the project, larger than the gallery or the area pages.
+
+**Tier 4 (Blackpool) reuses existing infrastructure, not a new decision**:
+`data/parishes.ts` already has a `copyTone` field ("local" for Tiers 1–3,
+"extendedReach" for Tier 4) from Prompt 5. Town-service pages must read it the
+same way the area pages already do — Blackpool's gutters page reads as
+project-based ("as part of larger work — get in touch"), not "your local
+Blackpool gutter cleaner." Same field, one level deeper.
+
+**Content architecture**: each page combines a reusable block (the substantive
+"why this matters / what's included / our process" content already written for
+the 4 existing services in Prompt 4 — genuinely doesn't change by town, a
+blocked gutter is a blocked gutter anywhere) with a genuinely local module per
+town: real landmarks/distance from `data/parishes.ts`, a real matched gallery
+photo where `data/gallery.ts` has one (same honest "not taken in this town"
+caption pattern already used on the area pages) or a generic fallback where it
+doesn't, localized meta title/description, and Service + areaServed JSON-LD.
+**Known limitation, accepted rather than hidden**: only ~6 of the 31 towns
+currently have a real matched gallery photo — the other ~26 towns' pages fall
+back to generic imagery. Expected, not a defect, but worth remembering the "real
+local evidence" differentiator only applies to a minority of these 160 pages.
+
+**URL structure**: `/{service}/{town}` nested under the existing flat service
+slugs (e.g. `/gutters/preston`), not nested under `/areas/`. The existing
+un-suffixed service pages (`/gutters`, etc.) stay as the Colne-area default —
+Colne doesn't get a redundant `/gutters/colne` duplicate.
+
+**Staged rollout, same discipline as the gallery work** — template built and
+piloted on one town before generating all 160 pages, not a single unreviewed
+one-shot generation:
+
+### Prompt ST1 — Health-checks page + shared town template + Preston pilot
+```
+Two things, in order:
+
+1. Build a real dedicated page for General Roof Health Checks at /health-checks,
+   matching the depth/quality of the existing 4 service pages (gutters,
+   broken-tiles, roof-leaks, chimney-repairs) — genuine "why regular checks
+   matter / what's included / our process" content, not a stub. Add a proper
+   services.ts entry (id health-checks, listed: true, href /health-checks).
+
+2. Extend the shared service page template (ServicePageLayout) to accept an
+   optional town parameter. When present, it should render: an H1 reading
+   "{Service} in {Town}", a local intro module (distance + real landmarks from
+   data/parishes.ts, same pattern already used on /areas/[slug]), copyTone-aware
+   framing (read data/parishes.ts's copyTone field — "local" towns get
+   same-day/quick-job framing, "extendedReach" towns get project-based framing,
+   same distinction the area pages already make), a real gallery photo if
+   data/gallery.ts has a matchedService+matchedTown pair for this combination
+   (same honest caption pattern as the area pages), otherwise the existing
+   generic service photo, a unique meta title/description, and Service +
+   LocalBusiness JSON-LD with areaServed set to that specific town. The
+   substantive service-explanation content stays exactly as already written —
+   shared across every town for that service, not rewritten per town.
+
+   Pilot this on ONE town only for now — Preston, since that's the town that
+   surfaced the original bug. Generate all 5 services × Preston
+   (/gutters/preston, /broken-tiles/preston, /roof-leaks/preston,
+   /chimney-repairs/preston, /health-checks/preston) so I can review the
+   template quality before it's used to generate the other 31 towns.
+
+Don't touch /areas/[slug]'s service links yet, and don't run generateStaticParams
+for every town yet — that's the next prompt, after this pilot is reviewed.
+```
+
+Once approved, **Prompt ST2** (not yet written — depends on what the pilot
+review surfaces) will: generate the remaining 31 towns via generateStaticParams,
+repoint every `/areas/[slug]` page's service links from the generic pages to the
+correct town-specific ones, and add all 160 new URLs to the sitemap.
+
+## 12. Go-live execution
+
 Same as template §12, with two branch differences from a straightforward new
 build:
 - Since this is being treated as a **new build** rather than a preservation
@@ -921,10 +1022,9 @@ build:
       DMCC Act 2024 exposure, liability sits with the business, not the developer
 - [ ] Alt text on gallery photos is auto-generated/generic — worth a real
       captioning pass once there's time, not blocking launch
-- [ ] Confirm old phone number (07467 062511) didn't slip into Stage 3's
-      homepage build, and that it reads from the same central `contact` source
-      Prompt 4 now uses — **partially resolved: Prompt 4's five service pages
-      now read from a central source, homepage not yet confirmed**
+- [x] Old phone number — **resolved: Stage 3 already centralised it, zero old-
+      number hits confirmed site-wide, homepage reads from the same shared
+      `contact` source as everything else**
       before the +44 7486 534 895 correction landed
 - [ ] Confirm whether info@trustedroofrepairscolne.co.uk (old domain) is still
       live before wiring it into Web3Forms in Prompt 6
@@ -1268,3 +1368,125 @@ build:
   engineering detail in docs/, only touch this file to overwrite wholesale with a
   supplied version) so it persists across sessions rather than needing
   re-establishing each time.
+- **{{date}}** — CP1 done: cherry-picker-hire page live with all 14 rates,
+  operator certification section, suitability-framed use cases, real photos,
+  Service schema (single AggregateOffer rather than 14 individual prices —
+  deliberate, since exact per-model figures excluding VAT and fuel would
+  misrepresent the actual price in a rich result), in the sitemap. Resolves the
+  CP0 forward reference, so service.href is now safe to cross-link from
+  Prompts 4/5.
+  **Nav rebuild was bigger than expected**: baselining before touching anything
+  found the Stage 3 header fix hadn't actually held — it only protected the
+  narrow end (hiding phone/tagline below xl), but 1366–1920px was overflowing its
+  own max-w-6xl container by 80px, undetected until now. Real fix: nav trigger
+  moved lg→xl (8 items need ~688px, only ~540px available at 1024px within the
+  1152px-capped container — no label-shortening closes that gap, the arithmetic
+  ruled it out). Tagline removed permanently, not just hidden (293px, and the
+  container never gets wider regardless of viewport, so it can never return).
+  Header phone link removed too — zero loss, sticky bar directly above already
+  carries it. **Real, named trade-off**: 1024–1279px (iPad landscape/small
+  laptops) now falls back to the mobile hamburger menu instead of full nav —
+  accepted as a normal, unremarkable pattern rather than a regression. Near-miss
+  caught only by measurement, not by build/types: moving the nav breakpoint to xl
+  while the menu button was still lg:hidden would have shipped a dead zone at
+  1024–1279 with no navigation at all, bar or button. Fixed and reverified
+  1024–1920px: no overflow, nav present everywhere, CTA never clipped, menu opens
+  and lists all 8 items at 1152px. Verification note worth remembering: grepping
+  rendered HTML for a price (e.g. £156) can false-negative even when it's on
+  screen, since React splits `£{value}` into separate text nodes around a
+  comment — DOM inspection, not raw-HTML grep, is the reliable check here.
+  Prompt 9 updated to specifically re-verify the 1024–1279px hamburger fallback
+  rather than assume it survives everything built after this point.
+- **{{date}}** — Bug found: clicking a service link from any /areas/[slug] page
+  led to the generic (Colne-titled) service page, not a town-specific one —
+  because Prompt 4 built one page per service, never one per service-per-town.
+  Client confirmed full-scope fix: all 5 services (4 existing + new
+  health-checks, previously overview-only) × all 32 towns = 160 town-service
+  pages, the largest single stage of the project. URL structure /{service}/
+  {town}, nested under the existing flat service slugs. Tier 4 (Blackpool)
+  included in full, but resolved via existing infrastructure rather than a new
+  decision — town-service pages reuse data/parishes.ts's existing copyTone field,
+  so Blackpool's pages inherit the same "extendedReach/project-based" framing the
+  area page already uses, not "your local roofer" framing. Content architecture:
+  shared substantive service content (unchanged per town) + genuinely local
+  wrapper (real landmarks/distance, matched gallery photo where one exists using
+  the same honest caption pattern as the area pages, unique metadata, JSON-LD)
+  — same proven pattern from Prompt 5, extended to two axes. Known, accepted
+  limitation: only ~6 of 32 towns currently have a real matched gallery photo;
+  the rest fall back to generic imagery. **Staged rollout** to avoid a single
+  unreviewed 160-page generation: Prompt ST1 builds the health-checks page +
+  shared template + pilots on Preston only (5 pages) for review before Prompt ST2
+  (not yet written, depends on pilot findings) generates the remaining 31 towns,
+  repoints /areas/[slug]'s service links, and updates the sitemap. Also fixed a
+  section header in this doc (Go-live execution) that had been silently eaten by
+  an earlier edit — worth spot-checking headers after large edits going forward,
+  this is at least the second time it's happened in this doc.
+- **{{date}}** — Prompt 5 done (some back-and-forth on this happened directly
+  between client and Claude Code during a session-continuity gap on this side —
+  reconstructing from the completion report). data/parishes.ts built with 31
+  towns (not the draft's 32), genuinely researched (web-searched landmarks, real
+  road distances, current post-2023 districts), generateStaticParams for all 31,
+  /areas hub grouping by tier. Five corrections applied to the pre-build draft,
+  all confirmed sound on review:
+  1. Newchurch-in-Pendle and Goldshaw Booth merged to one page — a village and
+     its containing parish aren't two places, was listed twice in error
+  2. Preston moved to Tier 4 (~28mi measured, not the draft's 12–20mi estimate;
+     only known work there is the out-of-scope industrial category) — same
+     extendedReach copyTone as Blackpool, **Tier 4 is now 2 towns, not 1**
+  3. **Craven/Pendle county correction** — Earby, Barnoldswick, Kelbrook and
+     Sough, Salterforth, and Bracewell and Brogden are Pendle, Lancashire, not
+     Craven, North Yorkshire as the draft had them; only Skipton, Gargrave, and
+     Cross Hills genuinely are North Yorkshire. Page titles corrected to say
+     West/North Yorkshire only where actually true. Same category of error as
+     the original West Yorkshire mix-up that started this whole geography
+     workstream — caught before going live this time
+  4. Haworth and Bracewell's civil parishes were abolished/reorganized April
+     2023 — current parish names used, not the stale ones
+  5. Per-town real measured distance shown instead of tier mileage bands, since
+     #2 proved a third of the bands were wrong
+  copyTone is derived from tier programmatically, not stored per-entry — a Tier
+  4 town structurally cannot be given local-roofer copy by mistake.
+  **Gallery re-match caught two real risks before they shipped**: naive
+  re-matching against the expanded town list would have (a) mislabeled a Colne
+  job as Keighley work via a street-name collision
+  (VeluxWindowsKeighleyRdColne — "Keighley Rd" isn't the town) and (b) silently
+  un-done the "leave the 16 excluded folders out" decision by auto-matching 5 of
+  them against the newly real town list. Fixed: corrected the street-name
+  matching, added an explicit EXCLUDED_JOBS opt-out that survives future
+  re-matching regardless of how the matching logic evolves. Net result: exactly
+  2 legitimate nulls resolved, images byte-identical, nothing else changed.
+  Also self-caught during review: first-draft Tier 4 copy for Blackpool named
+  specific local landmarks (Blackpool Tower, Pleasure Beach) in a chatty
+  same-day tone — exactly the fake-local framing the copyTone distinction exists
+  to prevent. Fixed before this report.
+  §11c's page-count math updated: 5 services × 31 towns = 155 town-service
+  pages, not 160. This doc's original geography table (§0) is now formally
+  superseded — data/parishes.ts is the authoritative source going forward.
+  Nothing committed yet — pending this sign-off.
+- **{{date}}** — Prompt ST1 (pilot) done. /health-checks built with content
+  strictly sourced from the client's own already-published sentences (the
+  broken-tiles page's health-check mention, the services-grid card) — no
+  invented years-established figure, insurance claim, or rating, same standard
+  as everywhere else. ServicePageLayout extended with optional town param,
+  verified byte-identical with no town supplied (real regression check, not
+  assumed). Town mode adds H1/breadcrumb/copyTone-aware local intro/matched
+  gallery photo or generic fallback/Service+RoofingContractor JSON-LD with
+  areaServed — deliberately no review/aggregateRating, same as the area pages.
+  Pilot scope deliberately narrow: pilotTownSlugs = ["preston"] as a one-line
+  swap point for the next prompt, dynamicParams = false so only /preston exists
+  per service, everything else 404s on purpose. Side note, no code change: the
+  area pages' health-checks link auto-resolved once href went non-null (href ??
+  "/services" fallback) — flagged rather than silently left unremarked even
+  though nothing broke. Preston pages correctly not yet in sitemap (pending
+  scale-up). **Pending real review**: Preston's extendedReach copy needs eyes on
+  the actual render before approving the template — the honesty ("not somewhere
+  we'd come out to for a small one-off job") is right in principle but risks
+  reading as discouraging contact entirely rather than leaving the door open for
+  the bigger combined work Tier 4 exists for; this is a tone call that needs the
+  rendered page, not just the summary.
+- **{{date}}** — Client reviewed all 5 Preston pages directly (by URL, not via
+  the still-stale /areas/preston links, which correctly aren't repointed yet)
+  and approved — extendedReach tone, health-checks content, and template
+  quality all signed off. Template confirmed ready to scale. Prompt ST2 sent:
+  generate the remaining 30 towns, repoint /areas/[slug]'s service links (fixing
+  the original bug), add all new URLs to the sitemap.

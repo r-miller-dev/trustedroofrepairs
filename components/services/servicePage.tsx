@@ -15,7 +15,7 @@ import { ServicePageLayout } from "@/components/services/ServicePageLayout";
  * generateStaticParams list that has to agree with data/services.ts to exist at
  * all; four explicit files cannot silently stop existing.
  */
-function resolve(serviceId: string) {
+export function resolveService(serviceId: string) {
   const service = services.find((entry) => entry.id === serviceId);
   const content = findServicePage(serviceId);
 
@@ -44,7 +44,7 @@ function resolve(serviceId: string) {
 }
 
 export function servicePageMetadata(serviceId: string): Metadata {
-  const { content, href } = resolve(serviceId);
+  const { content, href } = resolveService(serviceId);
 
   return {
     title: content.metaTitle,
@@ -59,6 +59,6 @@ export function servicePageMetadata(serviceId: string): Metadata {
 }
 
 export function ServicePage({ serviceId }: { serviceId: string }) {
-  const { service, content } = resolve(serviceId);
+  const { service, content } = resolveService(serviceId);
   return <ServicePageLayout service={service} content={content} />;
 }
