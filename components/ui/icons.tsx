@@ -128,6 +128,26 @@ export function CheckIcon(props: IconProps) {
   );
 }
 
+/** Email — an envelope. */
+export function EnvelopeIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m4 7 8 5.5L20 7" />
+    </Icon>
+  );
+}
+
+/** Form submit — a paper plane. */
+export function SendIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M20.5 3.5 9.5 14.5" />
+      <path d="M20.5 3.5 13.5 21l-4-7.5L2 9.5l18.5-6Z" />
+    </Icon>
+  );
+}
+
 export function MapPinIcon(props: IconProps) {
   return (
     <Icon {...props}>

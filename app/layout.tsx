@@ -4,6 +4,7 @@ import { siteUrl, themeColor } from "@/lib/design-tokens";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { Analytics } from "@/components/analytics/Analytics";
 import "./globals.css";
 
 /**
@@ -91,6 +92,7 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        <Analytics />
       </body>
     </html>
   );

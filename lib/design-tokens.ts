@@ -89,6 +89,14 @@ export const contact = {
   phoneDisplay: "07486 534895",
   phoneHref: "tel:+447486534895",
   whatsappHref: "https://wa.me/447486534895",
+  /**
+   * Inbox for the contact form and the "Email Us" link. Still on the old domain,
+   * confirmed by the client as live and receiving mail (2026-07-16). This is the
+   * address the Web3Forms access key must be registered under, so form
+   * notifications land in the same place a direct email would.
+   */
+  email: "info@trustedroofrepairscolne.co.uk",
+  emailHref: "mailto:info@trustedroofrepairscolne.co.uk",
 } as const;
 
 /**

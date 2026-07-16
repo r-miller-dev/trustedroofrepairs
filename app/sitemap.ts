@@ -113,6 +113,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    // /contact is live (Prompt: contact form). /thank-you is deliberately absent
+    // — it is noindex, and a noindex URL in the sitemap is a mixed signal.
+    {
+      url: absoluteUrl("/contact"),
+      changeFrequency: "yearly",
+      priority: 0.8,
+    },
     ...servicePages,
     ...townServicePages,
     {
