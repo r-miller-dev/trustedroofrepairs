@@ -63,8 +63,12 @@ are placeholder" — they've been live since RV1. Corrected to match reality.
 
 - **Internal links** — crawled every `<a href>` in all 218 prerendered pages: 214
   distinct internal targets, **all resolve** to a real route. Zero broken links.
-- **Meta descriptions** — **217/218 unique**, none missing except Next's internal
-  `_global-error` fallback (not a real, indexed, or sitemapped page).
+- **Meta descriptions** — **217 of 218 carry a description, all distinct**; the
+  one without is Next's internal `_global-error` fallback (not a real, indexed,
+  or sitemapped page). Its prerendered shell stays Next's built-in and is
+  untouched, but the custom `app/global-error.tsx` runtime boundary now emits its
+  own `noindex` and description (belt-and-braces), so an actual error screen is
+  labelled the way the 404 is.
 - **Alt text** — all **428** rendered `<img>` carry an `alt`; the only empty-alt
   cases are 4 decorative images on the internal, robots-disallowed `/style-guide`.
   Gallery alts are generic-but-true by design (service + optional town, "photo N"
