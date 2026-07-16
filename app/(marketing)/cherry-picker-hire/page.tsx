@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { absoluteUrl, contact } from "@/lib/design-tokens";
+import { buildMetadata } from "@/lib/seo";
 import {
   bestFor,
   cherryPickerRates,
@@ -56,27 +56,24 @@ const priceRange = {
   high: Math.max(...cherryPickerRates.map((rate) => rate.operatedDayRate)),
 };
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: "Operated Cherry Picker Hire in Colne | Truck & Qualified Operator",
   description: `Operated cherry picker hire from Colne — the machine and a qualified operator, delivered, set up and worked on site. Day rates from £${priceRange.low} ex. VAT, fuel at cost.`,
-  alternates: { canonical: "/cherry-picker-hire" },
-  openGraph: {
-    title: "Operated Cherry Picker Hire | Trusted Roof Repairs",
-    description:
-      "Truck-mounted cherry picker plus a qualified operator, by the day, from our Colne base.",
-    url: absoluteUrl("/cherry-picker-hire"),
-    ...(photos[0] && {
-      images: [
+  path: "/cherry-picker-hire",
+  ogTitle: "Operated Cherry Picker Hire | Trusted Roof Repairs",
+  ogDescription:
+    "Truck-mounted cherry picker plus a qualified operator, by the day, from our Colne base.",
+  images: photos[0]
+    ? [
         {
-          url: absoluteUrl(photos[0].src),
+          url: photos[0].src,
           width: photos[0].width,
           height: photos[0].height,
           alt: photos[0].alt,
         },
-      ],
-    }),
-  },
-};
+      ]
+    : undefined,
+});
 
 export default function CherryPickerHirePage() {
   /**

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Lexend } from "next/font/google";
 import { siteUrl, themeColor } from "@/lib/design-tokens";
+import { businessJsonLd, defaultShareImage, jsonLdScript } from "@/lib/seo";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -54,6 +55,25 @@ export const metadata: Metadata = {
     template: "%s | Trusted Roof Repairs",
   },
   description: "Colne's Specialist for Small Roof Repairs",
+  /**
+   * Site-wide social defaults. Every page routes its metadata through
+   * lib/seo.ts's `buildMetadata`, which sets a complete `openGraph`/`twitter`
+   * block of its own (Next replaces rather than deep-merges `openGraph`, so a
+   * page's block wins outright). These defaults are the safety net for anything
+   * that doesn't — they give the site name, locale, default share image and
+   * Twitter card type even to a page that only sets a bare title.
+   */
+  openGraph: {
+    type: "website",
+    siteName: "Trusted Roof Repairs",
+    locale: "en_GB",
+    url: "/",
+    images: [defaultShareImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [defaultShareImage.url],
+  },
 };
 
 /** Matches the live site's existing theme-color. See lib/design-tokens.ts. */
@@ -77,6 +97,13 @@ export default function RootLayout({
       className={`${lexend.variable} ${archivo.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        {/* The one LocalBusiness (RoofingContractor) node for the whole site,
+            emitted on every page. Defined once in lib/seo.ts — no review or
+            aggregateRating while the testimonials are placeholder (CLAUDE.md). */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(businessJsonLd) }}
+        />
         {/* Seven nav items and a sticky bar sit between the top of the page and
             the content on every route. Without this, a keyboard or switch user
             tabs through all of it before reaching the hero, every navigation. */}

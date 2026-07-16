@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { galleryJobs } from "@/data/gallery";
@@ -26,11 +26,12 @@ import { ArrowRightIcon } from "@/components/ui/icons";
  * Band rhythm, continuing app/page.tsx's: header limestone-50 (body ground),
  * grid white, then the shared brand-600 close.
  */
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: "Our Work | Roofing Job Photos from Colne & Pendle",
   description:
     "Photos from real roofing jobs we've completed around Colne, Pendle and further afield — chimneys, gutters, tiles and flat roofs. Every picture is our own work.",
-};
+  path: "/gallery",
+});
 
 export default function GalleryPage() {
   return (

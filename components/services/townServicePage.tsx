@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { absoluteUrl } from "@/lib/design-tokens";
+import { buildMetadata } from "@/lib/seo";
 import { parishes, parishBySlug, homeTown, type Parish } from "@/data/parishes";
 import { ServicePageLayout } from "@/components/services/ServicePageLayout";
 import { resolveService } from "@/components/services/servicePage";
@@ -69,16 +69,7 @@ export async function townServiceMetadata(
             : `About ${parish.distanceFromBaseMiles} miles from our ${homeTown} base.`
         } No job too small — call for a fast, free quote.`;
 
-  return {
-    title,
-    description,
-    alternates: { canonical: href },
-    openGraph: {
-      title: `${title} | Trusted Roof Repairs`,
-      description,
-      url: absoluteUrl(href),
-    },
-  };
+  return buildMetadata({ title, description, path: href });
 }
 
 export async function TownServicePage({

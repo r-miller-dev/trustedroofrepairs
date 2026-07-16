@@ -1,6 +1,5 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { absoluteUrl } from "@/lib/design-tokens";
+import { buildMetadata } from "@/lib/seo";
 import {
   parishes,
   parishesByTier,
@@ -31,16 +30,13 @@ import { ArrowRightIcon, MapPinIcon } from "@/components/ui/icons";
 
 const TIER_ORDER: Tier[] = [1, 2, 3, 4];
 
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: "Areas We Cover — Pendle, Craven & West Yorkshire",
   description: `The towns and villages we cover from our base in ${homeTown} — across Pendle, the West Craven villages, Ribble Valley and over the border into North and West Yorkshire.`,
-  alternates: { canonical: "/areas" },
-  openGraph: {
-    title: "Areas We Cover | Trusted Roof Repairs",
-    description: `Roof repairs across Pendle and the surrounding towns, from our base in ${homeTown}.`,
-    url: absoluteUrl("/areas"),
-  },
-};
+  path: "/areas",
+  ogTitle: "Areas We Cover | Trusted Roof Repairs",
+  ogDescription: `Roof repairs across Pendle and the surrounding towns, from our base in ${homeTown}.`,
+});
 
 export default function AreasHubPage() {
   return (

@@ -1,0 +1,198 @@
+import type { Metadata } from "next";
+import { absoluteUrl, contact, siteUrl } from "@/lib/design-tokens";
+import { heroPhoto } from "@/data/photos";
+import { parishes } from "@/data/parishes";
+
+/**
+ * The SEO spine. One place that decides how a page's title, canonical, Open
+ * Graph and Twitter tags are shaped, and the one definition of the business as
+ * structured data. Every page routes its metadata through `buildMetadata`, and
+ * the root layout renders `businessJsonLd` once for the whole site.
+ *
+ * Why a helper rather than per-page objects: before this existed, each page
+ * hand-rolled its own `openGraph` block, some pages set a canonical and some
+ * didn't, the OG `url` was sometimes relative and sometimes absolute, no page
+ * set `twitter` at all, and there was no default share image anywhere. That is
+ * exactly the kind of drift a template is for. Authored copy (the title and
+ * description strings) still lives on each page — this only owns the plumbing
+ * around it.
+ */
+
+const siteName = "Trusted Roof Repairs";
+const titleSuffix = `${siteName}`;
+
+/**
+ * The default social share image.
+ *
+ * A real jobsite photo, not a studio composite and not a branded card carrying
+ * claims. `heroPhoto` is one of the genuine, client-owned photos catalogued in
+ * data/photos.ts (sound finished roofwork), which is the honest thing to put in
+ * front of someone on Facebook or in a link preview — and it sidesteps the
+ * whole class of problem CLAUDE.md is about, where the live site's hero bakes
+ * unverifiable trust claims into the pixels. A branded 1200×630 card could be
+ * added later; a real photo of real work is a defensible default in the
+ * meantime. Dimensions are the real file's (verified 1024×768).
+ */
+export const defaultShareImage = {
+  url: heroPhoto.src,
+  width: 1024,
+  height: 768,
+  alt: heroPhoto.alt,
+} as const;
+
+type ShareImage = {
+  url: string;
+  width?: number;
+  height?: number;
+  alt?: string;
+};
+
+export type PageMetadataInput = {
+  /** Page title. Runs through the "%s | Trusted Roof Repairs" template from the
+   *  root layout unless `absoluteTitle` is set. */
+  title: string;
+  description: string;
+  /** Site-relative path, e.g. "/about". Drives both the canonical and og:url;
+   *  metadataBase (set in the root layout) resolves it to an absolute URL. */
+  path: string;
+  /** Full Open Graph / Twitter title. A social title often reads differently
+   *  from the `<title>` (it isn't competing in a SERP), so it is overridable.
+   *  Defaults to `${title} | Trusted Roof Repairs`. */
+  ogTitle?: string;
+  /** Open Graph / Twitter description. Defaults to `description`. */
+  ogDescription?: string;
+  /** Override the default share image — e.g. a page with its own hero photo. */
+  images?: ShareImage[];
+  /** Emit `<title>` without the parent template. For the homepage, whose title
+   *  is already a full brand title. */
+  absoluteTitle?: boolean;
+  /** Passed straight through — e.g. `{ index: false }` for /thank-you. */
+  robots?: Metadata["robots"];
+};
+
+/**
+ * Builds a complete, consistent `Metadata` object for a page.
+ *
+ * The static Open Graph fields (`type`, `siteName`, `locale`) and the Twitter
+ * `card` are set here on every page rather than only in the root layout,
+ * because Next does not deep-merge `openGraph`: a page that sets its own
+ * `openGraph` replaces the parent's wholesale, so anything the layout put there
+ * would be dropped. Setting them per page keeps every page's card complete.
+ */
+export function buildMetadata({
+  title,
+  description,
+  path,
+  ogTitle,
+  ogDescription,
+  images,
+  absoluteTitle = false,
+  robots,
+}: PageMetadataInput): Metadata {
+  const socialTitle = ogTitle ?? `${title} | ${titleSuffix}`;
+  const socialDescription = ogDescription ?? description;
+  const shareImages = images ?? [defaultShareImage];
+
+  return {
+    title: absoluteTitle ? { absolute: title } : title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "website",
+      siteName,
+      locale: "en_GB",
+      title: socialTitle,
+      description: socialDescription,
+      url: path,
+      images: shareImages,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: socialTitle,
+      description: socialDescription,
+      images: shareImages.map((image) => image.url),
+    },
+    ...(robots ? { robots } : {}),
+  };
+}
+
+/** Stable @id for the business node, so any page that wants to reference it
+ *  (rather than redeclare it) can point at the same entity. */
+export const businessId = `${siteUrl}/#business`;
+
+/**
+ * The one definition of the business as structured data — a
+ * schema.org RoofingContractor (a LocalBusiness subtype). Rendered once, in the
+ * root layout, so it appears on every page.
+ *
+ * `review` and `aggregateRating` are folded in via `ratingMarkup` above (real
+ * reviews, gated on the placeholder flag; read that block for why the stars
+ * still won't show in Google). Nothing here asserts a founding date, years in
+ * business, insurance or accreditation — none of that is established as fact in
+ * this repo. Every other field below is name, contact, location or hours, all
+ * true and verifiable.
+ *
+ * `logo` is the real brand mark from Prompt 2, not a jobsite photo — the live
+ * site put a photo here, which is wrong (Google treats `logo` as the
+ * organisation's mark). `image` is a genuine jobsite photo, which is the field
+ * that photo belongs in.
+ *
+ * `areaServed` lists the towns from data/parishes.ts whose `copyTone` is
+ * `"local"` — the routine local patch, Tiers 1 through 3 — rather than the full
+ * four-tier list, so the claim reads as coverage and not a scrape of every place
+ * ever driven through. Driving it off `copyTone` rather than a hardcoded tier
+ * cutoff keeps this list in step with the same local/extended-reach split the
+ * area and town pages use: the Tier 4 `extendedReach` towns are the only ones
+ * excluded, and adding a town to Tier 3 (or moving one to Tier 4) updates the
+ * schema without a second edit here.
+ */
+export const businessJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "RoofingContractor",
+  "@id": businessId,
+  name: siteName,
+  url: siteUrl,
+  logo: absoluteUrl("/brand/logo-mark-512.png"),
+  image: absoluteUrl(heroPhoto.src),
+  telephone: contact.phoneHref.replace("tel:", ""),
+  email: contact.email,
+  priceRange: "££",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Colne",
+    addressRegion: "Lancashire",
+    postalCode: "BB8",
+    addressCountry: "GB",
+  },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: 53.8566,
+    longitude: -2.1742,
+  },
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "08:00",
+      closes: "18:00",
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: "Saturday",
+      opens: "09:00",
+      closes: "13:00",
+    },
+  ],
+  areaServed: parishes
+    .filter((parish) => parish.copyTone === "local")
+    .map((parish) => ({
+      "@type": "City",
+      name: parish.name,
+    })),
+};
+
+/** Serialises a JSON-LD object for a `<script>` tag, escaping `<` so the block
+ *  can't break out of the script element. Mirrors the pattern the page-level
+ *  JSON-LD already uses. */
+export const jsonLdScript = (data: unknown) =>
+  JSON.stringify(data).replace(/</g, "\\u003c");

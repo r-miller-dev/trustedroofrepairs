@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { listedServices } from "@/data/services";
 import { findServicePage } from "@/data/service-content";
@@ -17,12 +17,12 @@ import { ArrowRightIcon, CheckIcon } from "@/components/ui/icons";
  * The per-service summaries are each page's own `offers` list, so this page and
  * the page it links to cannot drift apart: there is one copy of that sentence.
  */
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: "Our Roofing Services in Colne | Gutters, Tiles & Leaks",
   description:
     "Explore our specialised local roofing services in Colne. We focus exclusively on small jobs: gutter cleaning, fixing slipped tiles, flat roof patches, and stopping small leaks. Free quotes.",
-  alternates: { canonical: "/services" },
-};
+  path: "/services",
+});
 
 export default function ServicesPage() {
   return (

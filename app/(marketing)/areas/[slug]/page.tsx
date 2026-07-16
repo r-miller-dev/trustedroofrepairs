@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { absoluteUrl, contact } from "@/lib/design-tokens";
+import { buildMetadata } from "@/lib/seo";
 import { galleryJobs } from "@/data/gallery";
 import { parishes, parishBySlug, homeTown, type Parish } from "@/data/parishes";
 import { workPhotos } from "@/data/photos";
@@ -170,16 +171,11 @@ export async function generateMetadata({
       ? `We've completed roofing projects in ${parish.name}, ${parish.county}. ${distance} Get in touch to discuss larger jobs.`
       : `Your local roofer in ${parish.name}, ${parish.county}. Small roof repairs, gutter clearing, leaks and chimney work. ${distance} No job too small.`;
 
-  return {
+  return buildMetadata({
     title,
     description,
-    alternates: { canonical: `/areas/${parish.slug}` },
-    openGraph: {
-      title: `${title} | Trusted Roof Repairs`,
-      description,
-      url: absoluteUrl(`/areas/${parish.slug}`),
-    },
-  };
+    path: `/areas/${parish.slug}`,
+  });
 }
 
 export default async function AreaPage({ params }: PageProps<"/areas/[slug]">) {

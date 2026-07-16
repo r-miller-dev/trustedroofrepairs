@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { absoluteUrl } from "@/lib/design-tokens";
+import { buildMetadata } from "@/lib/seo";
 import { galleryJobs, type GalleryJob } from "@/data/gallery";
 import { parishBySlug } from "@/data/parishes";
 import { services } from "@/data/services";
@@ -96,24 +97,22 @@ export async function generateMetadata({
    */
   const description = `${job.title}. ${jobSummary(job)} Real photos of our own work, taken on site.`;
 
-  return {
+  return buildMetadata({
     title: service ? `${job.title} — ${service}` : job.title,
     description,
-    alternates: { canonical: `/gallery/${job.slug}` },
-    openGraph: {
-      title: `${job.title} | Trusted Roof Repairs`,
-      description,
-      url: absoluteUrl(`/gallery/${job.slug}`),
-      images: [
-        {
-          url: absoluteUrl(job.coverImage),
-          width: job.images[0].width,
-          height: job.images[0].height,
-          alt: job.images[0].alt,
-        },
-      ],
-    },
-  };
+    path: `/gallery/${job.slug}`,
+    // The social title stays led by the job title alone; the service suffix in
+    // the <title> is for the SERP, not the share card.
+    ogTitle: `${job.title} | Trusted Roof Repairs`,
+    images: [
+      {
+        url: job.coverImage,
+        width: job.images[0].width,
+        height: job.images[0].height,
+        alt: job.images[0].alt,
+      },
+    ],
+  });
 }
 
 export default async function GalleryJobPage({

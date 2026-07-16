@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { Hero } from "@/components/home/Hero";
 import { ServicesGrid } from "@/components/home/ServicesGrid";
 import { AreasTeaser } from "@/components/home/AreasTeaser";
@@ -27,11 +27,12 @@ import { CtaBand } from "@/components/site/CtaBand";
  * Header, announcement bar and footer come from app/layout.tsx — every page
  * needs them, so they are not repeated here.
  */
-export const metadata: Metadata = {
+export const metadata = buildMetadata({
   title: "Roof Repairs Colne | Small Roof Jobs & Gutter Cleaning",
   description:
     "Friendly, local roof repairs in Colne. We do the small jobs big companies won't: gutter cleaning, slipped tiles, and small leaks. Free advice, no obligation.",
-};
+  path: "/",
+});
 
 export default function HomePage() {
   return (

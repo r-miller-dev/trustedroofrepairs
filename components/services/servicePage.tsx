@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { absoluteUrl } from "@/lib/design-tokens";
+import { buildMetadata } from "@/lib/seo";
 import { services, type ListedService } from "@/data/services";
 import { findServicePage } from "@/data/service-content";
 import { ServicePageLayout } from "@/components/services/ServicePageLayout";
@@ -46,16 +46,11 @@ export function resolveService(serviceId: string) {
 export function servicePageMetadata(serviceId: string): Metadata {
   const { content, href } = resolveService(serviceId);
 
-  return {
+  return buildMetadata({
     title: content.metaTitle,
     description: content.metaDescription,
-    alternates: { canonical: href },
-    openGraph: {
-      title: `${content.metaTitle} | Trusted Roof Repairs`,
-      description: content.metaDescription,
-      url: absoluteUrl(href),
-    },
-  };
+    path: href,
+  });
 }
 
 export function ServicePage({ serviceId }: { serviceId: string }) {
