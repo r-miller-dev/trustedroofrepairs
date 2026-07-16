@@ -10,7 +10,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "brand:icons": "node scripts/generate-favicons.mjs",
-    "gallery:photos": "node scripts/process-gallery-photos.ts"
+    "gallery:photos": "node scripts/process-gallery-photos.ts",
+    "legacy:images": "node scripts/process-legacy-images.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",
