@@ -1159,3 +1159,49 @@ build:
   triples from here (plausible over a year of ongoing job photos), move to
   external storage (Vercel Blob/S3/etc.) then — written down now so this isn't
   re-litigated from scratch later. Clear to commit and proceed to Prompt 3c.
+- **{{date}}** — Stage 3b committed (54MB, 143 images, .git 5.4MB → 58.4MB, as
+  predicted for incompressible WebP). `data/gallery.ts` added to `.prettierignore`
+  — it is generated, and Prettier only rewraps each image row onto four lines,
+  costing the one-line-per-image form that makes a re-run's diff readable.
+- **{{date}}** — Prompt 3c done: `/gallery` hub + 14 static `/gallery/[slug]`
+  pages, ImageGallery/ImageObject JSON-LD, `app/sitemap.ts`. Gallery nav item now
+  resolves (was a 404). Verified against the running build, not the source:
+  every job page 200, unknown slug 404 (`dynamicParams = false`), 16 sitemap URLs
+  / 157 image entries, 14/14 unique titles and descriptions, 0 Review or
+  AggregateRating anywhere (CLAUDE.md), no invented dates in schema.
+  **CP1 is not blocked and did not block this**: 3c deliberately does *not* wire
+  `matchedService` to `service.href`, so the `/cherry-picker-hire` forward
+  reference still cannot 404 — matched service/town render as plain text chips.
+  Grepped all 15 rendered pages for the href to confirm rather than reasoning
+  about it. The cross-links onto service/town pages remain Prompt 4/5's job, and
+  CP1 must land before whichever of those wires them.
+  Three things worth recording:
+  (1) `data/gallery.ts` now carries `width`/`height` per image — next/image
+  requires both for a src it can't statically import, and 125 of 143 photos are
+  portrait, so without them every photo would have been cropped to a uniform
+  landscape tile. Images re-encoded byte-identically, so the cap commit stands.
+  (2) Job-page photos use justified flex rows (flex-basis and flex-grow both set
+  to the aspect ratio, so a row scales to one common height) rather than a fixed
+  grid. A fixed grid at natural heights left half-empty cells on the six jobs
+  that mix orientations; cropping instead would take the repair out of frame on
+  the page whose whole purpose is evidence. Caught only by screenshotting it.
+  (3) `siteUrl`/`absoluteUrl` added to lib/design-tokens.ts and `metadataBase`
+  set in app/layout.tsx — without it Next emitted a relative `<link rel=canonical
+  href="/gallery/...">`. `app/sitemap.ts` lists only routes that exist today and
+  is **Prompt 7's to take over**; add each new route as its prompt builds it.
+  **Copy correction**: the generic "12 photos from this job" wording was dropped
+  after CP0's note that `cherry-picker-hire` is an accumulated 2019–2020
+  portfolio across two phones, not one job — gallery.ts records nothing that
+  distinguishes the two, so the wording claims neither. Likewise a town-only
+  match is never described as "Roofing work in X": `dryrods-trawden` is a
+  damp-proofing product, not a roof. Both follow the processing script's own
+  altText rule.
+  **Open question for the client/next prompt**: the hub shows the 14 folders in
+  `data/gallery.ts`, i.e. those matching a service *or* a town. The 16 no-match
+  folders (conservatory roofs, industrial, Velux, eco/rubber roofs — Blackburn,
+  Blackpool, Burnley, Preston, Darwen, Skipton) are still excluded by the
+  script's default scope and are *not* on the site. 3c's framing ("all job
+  folders ... they're still real proof of quality") arguably wants them, but
+  `--all` would add ~192 images and roughly triple the gallery — which is
+  precisely the trigger just set for moving to external storage. Deliberately not
+  done unilaterally; needs a decision.

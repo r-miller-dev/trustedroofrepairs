@@ -215,6 +215,14 @@ type Matched = {
   notes: string[];
 };
 
+/** One row of the `images` array in the generated data/gallery.ts. */
+type GalleryImageOut = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
 const ext = (file: string) => {
   const dot = file.lastIndexOf(".");
   return dot === -1 ? "" : file.slice(dot).toLowerCase();
@@ -521,7 +529,7 @@ async function main() {
     job: JobFolder;
     matched: Matched;
     ordered: ({ file: string } & PhotoMeta)[];
-    written: { src: string; alt: string }[];
+    written: GalleryImageOut[];
   };
 
   const entries: Entry[] = [];
@@ -666,20 +674,24 @@ async function main() {
       : null;
 
     const tasks = entry.ordered.map((item, index) => ({ item, index }));
-    const results: { src: string; alt: string }[] = new Array(tasks.length);
+    const results: GalleryImageOut[] = new Array(tasks.length);
 
     await pool(tasks, CONCURRENCY, async ({ item, index }) => {
       const n = index + 1;
       const outName = `${entry.job.slug}-${n}.webp`;
       const label = `${entry.job.slug}/${item.file}`;
 
-      const buffer = await sharp(
+      // `info` is measured off the encoded buffer, so the dimensions recorded in
+      // gallery.ts are the file's own — after .rotate() has baked the EXIF
+      // orientation into the pixels and after the resize. Deriving them from the
+      // input instead would publish portrait shots as landscape.
+      const { data: buffer, info } = await sharp(
         await readFile(join(entry.job.absolute, item.file)),
       )
         .rotate()
         .resize({ width: MAX_WIDTH, withoutEnlargement: true })
         .webp(WEBP_OPTIONS)
-        .toBuffer();
+        .toBuffer({ resolveWithObject: true });
 
       assertNoMetadata(buffer, label);
       await writeFile(join(outDir, outName), buffer);
@@ -687,6 +699,8 @@ async function main() {
       results[index] = {
         src: `/images/gallery/${entry.job.slug}/${outName}`,
         alt: altText(serviceLabel, townLabel, n),
+        width: info.width,
+        height: info.height,
       };
     });
 
@@ -704,7 +718,7 @@ async function main() {
       const images = e.written
         .map(
           (image) =>
-            `      { src: ${JSON.stringify(image.src)}, alt: ${JSON.stringify(image.alt)} },`,
+            `      { src: ${JSON.stringify(image.src)}, alt: ${JSON.stringify(image.alt)}, width: ${image.width}, height: ${image.height} },`,
         )
         .join("\n");
       return [
@@ -739,6 +753,14 @@ async function main() {
 export type GalleryImage = {
   src: string;
   alt: string;
+  /**
+   * The file's own intrinsic size, measured off the encoded output — so it is
+   * post-rotation and post-resize, and portrait shots really are portrait.
+   * next/image requires both for a src it cannot statically import, and they are
+   * what reserve the space that stops the grid reflowing as each photo lands.
+   */
+  width: number;
+  height: number;
 };
 
 export type GalleryJob = {

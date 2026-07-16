@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Lexend } from "next/font/google";
-import { themeColor } from "@/lib/design-tokens";
+import { siteUrl, themeColor } from "@/lib/design-tokens";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -38,6 +38,16 @@ const archivo = Archivo({
  * Trusted Roof Repairs | Trusted Roof Repairs".
  */
 export const metadata: Metadata = {
+  /**
+   * Lets pages below give `alternates.canonical` and the OG image a relative
+   * path and still emit an absolute URL. Without it Next writes the canonical
+   * out verbatim, i.e. `<link rel="canonical" href="/gallery/foo">` — resolvable
+   * by a browser, but a canonical is a cross-origin statement about identity and
+   * a relative one is not worth the argument.
+   *
+   * Prompt 7 owns the rest of the SEO infrastructure and inherits this.
+   */
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Trusted Roof Repairs | Colne's Specialist for Small Roof Repairs",
     template: "%s | Trusted Roof Repairs",

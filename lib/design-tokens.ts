@@ -90,3 +90,20 @@ export const contact = {
   phoneHref: "tel:+447486534895",
   whatsappHref: "https://wa.me/447486534895",
 } as const;
+
+/**
+ * Canonical origin. Non-www, per §0 of the rebuild plan — the domain does not
+ * change in the rebuild, so this is the live site's own origin.
+ *
+ * No trailing slash: everything composes it as `${siteUrl}${path}`, and a
+ * trailing slash here silently produces `//gallery` in sitemap.xml and JSON-LD,
+ * which neither Google nor a canonical tag treats as the same URL.
+ *
+ * Prompt 7 owns the wider SEO infrastructure and should set `metadataBase` in
+ * app/layout.tsx from this, so per-page metadata can use relative URLs.
+ */
+export const siteUrl = "https://trustedroofrepairs.uk";
+
+/** Absolute URL for a site-relative path. For sitemap.xml and JSON-LD, which
+ *  may not use relative URLs. */
+export const absoluteUrl = (path: string) => `${siteUrl}${path}`;
