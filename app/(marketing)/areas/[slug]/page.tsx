@@ -11,7 +11,11 @@ import { reviews, reviewsArePlaceholder } from "@/data/reviews";
 import { listedServices } from "@/data/services";
 import { CtaBand } from "@/components/site/CtaBand";
 import { TestimonialCard } from "@/components/ui/Card";
-import { ArrowRightIcon, MapPinIcon } from "@/components/ui/icons";
+import {
+  ArrowRightIcon,
+  CherryPickerIcon,
+  MapPinIcon,
+} from "@/components/ui/icons";
 
 /**
  * One town's page.
@@ -369,6 +373,28 @@ export default async function AreaPage({ params }: PageProps<"/areas/[slug]">) {
                 </li>
               ))}
             </ul>
+
+            {/* Cherry picker hire is a SEPARATE offering, not one of the five
+                roofing services (data/services.ts keeps it `listed: false`), so
+                it sits below the roofing list with its own note rather than
+                blended into it — but every town now has a cherry-picker-hire page
+                (dynamicParams=false over the same `parishes`), so the link always
+                resolves. */}
+            <div className="border-limestone-200 mt-6 border-t pt-6">
+              <p className="text-ink-500 mb-3 text-sm font-semibold">
+                Also from us
+              </p>
+              <Link
+                href={`/cherry-picker-hire/${parish.slug}`}
+                className="border-limestone-200 hover:border-brand-300 hover:bg-brand-50 ease-out-soft group flex min-h-14 items-center gap-3 rounded-lg border bg-white px-4 py-3 transition-colors duration-200"
+              >
+                <CherryPickerIcon className="text-brand-600 h-5 w-5 shrink-0" />
+                <span className="text-ink-900 font-semibold">
+                  Cherry picker hire in {parish.name}
+                </span>
+                <ArrowRightIcon className="text-brand-600 ease-out-soft ml-auto h-4 w-4 shrink-0 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
+              </Link>
+            </div>
           </div>
 
           <div>

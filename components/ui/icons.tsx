@@ -111,6 +111,20 @@ export function HealthCheckIcon(props: IconProps) {
   );
 }
 
+/** Operated cherry picker hire — a truck with a boom and basket raised. */
+export function CherryPickerIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2 18h9" />
+      <circle cx="5" cy="19.5" r="1.5" />
+      <circle cx="9.5" cy="19.5" r="1.5" />
+      <path d="M2 18v-3.5h6.5L11 18" />
+      <path d="M6.5 14.5 13 6" />
+      <path d="M11.5 4.5h5v3h-5z" />
+    </Icon>
+  );
+}
+
 export function ArrowRightIcon(props: IconProps) {
   return (
     <Icon {...props}>
