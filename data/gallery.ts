@@ -289,7 +289,11 @@ export const galleryJobs: GalleryJob[] = [
   {
     slug: "velux-windows-keighley-rd-colne",
     title: "Velux Windows Keighley Rd Colne",
-    matchedService: null,
+    // matchedService set when velux-windows became a listed service (VX1): this
+    // real Colne job is now the evidence photo on /velux-windows and, because
+    // matchedTown is "colne" too, the town-specific evidence on
+    // /velux-windows/colne (both foreign keys must hit — see ServicePageLayout).
+    matchedService: "velux-windows",
     matchedTown: "colne",
     coverImage: "/images/gallery/velux-windows-keighley-rd-colne/velux-windows-keighley-rd-colne-1.webp",
     images: [

@@ -16,6 +16,7 @@ const accentChip: Record<AccentName, string> = {
   water: "bg-water-50 text-water-600 group-hover:bg-water-100",
   brick: "bg-brick-50 text-brick-600 group-hover:bg-brick-100",
   graphite: "bg-graphite-50 text-graphite-600 group-hover:bg-graphite-100",
+  cedar: "bg-cedar-50 text-cedar-600 group-hover:bg-cedar-100",
 };
 
 const accentEdge: Record<AccentName, string> = {
@@ -24,6 +25,7 @@ const accentEdge: Record<AccentName, string> = {
   water: "before:bg-water-600",
   brick: "before:bg-brick-600",
   graphite: "before:bg-graphite-600",
+  cedar: "before:bg-cedar-600",
 };
 
 type CardProps = {

@@ -1,12 +1,16 @@
 /**
- * Page copy for the four service pages.
+ * Page copy for the service pages.
  *
  * PROVENANCE — read before editing.
  *
- * This is the client's own copy, taken from the live site's `gutters.html`,
- * `broken-tiles.html`, `roof-leaks.html` and `chimney-repairs.html`. It is real
- * writing about a real business, and it is the reason these pages don't need
- * inventing. Three deliberate departures from what is live today:
+ * The first four entries are the client's own copy, taken from the live site's
+ * `gutters.html`, `broken-tiles.html`, `roof-leaks.html` and
+ * `chimney-repairs.html`. It is real writing about a real business, and it is the
+ * reason those pages don't need inventing. TWO LATER ENTRIES ARE WRITTEN FROM
+ * SCRATCH because the live site has no page to lift from — `health-checks` and
+ * `velux-windows` — and each carries a note saying so; they are held to the same
+ * "WHAT MAY NOT BE ADDED" rule below, which is the load-bearing part regardless
+ * of provenance. Three deliberate departures from what is live today:
  *
  * 1. NO TESTIMONIALS. Every service page on the live site closes its argument
  *    with a quote — "Sarah M., Trawden" on gutters, "Dave T., Colne" on tiles,
@@ -451,6 +455,89 @@ export const servicePages: ServicePageContent[] = [
       title: "Want an honest look at your roof?",
       intro:
         "Call or WhatsApp us and we'll arrange a roof health check — photos, a straight answer, and no pressure to book anything.",
+    },
+  },
+  {
+    // Velux window installation & repairs. UNLIKE the four above, this is NOT the
+    // live site's own copy — there is no live Velux page to lift from — so every
+    // sentence here is written from scratch, and it is held to the same rule as
+    // the rest of the build: general competence only. No accreditation is claimed
+    // ("Velux Certified Installer" and the like are OFF LIMITS — none is held),
+    // no insurance position, no years-established, no rating. "Velux" is used as
+    // the genericised term the public searches; an FAQ makes clear other roof-
+    // window makes are fitted too, which is both true and keeps the brand claim
+    // honest.
+    serviceId: "velux-windows",
+    // Distinct from the /velux-windows/colne town title, which is
+    // `${formalName} in Colne` = "Velux Window Installation & Repairs in Colne".
+    // Colne is the home town, so hub and Colne-town <title>s would otherwise
+    // collide — the same trap Stage 9 caught on gutters. Different wording here.
+    metaTitle: "Velux Roof Window Fitting & Repairs in Colne",
+    metaDescription:
+      "Velux and roof window installation and repairs in Colne. We fit new roof windows, renew flashing kits, and stop leaks around the frame. Send a photo for a free quote.",
+    heading: "Velux Window Installation & Repairs in Colne",
+    localNoun: "Velux window fitting and repairs",
+    standfirst:
+      "Dark loft, or a roof window that's started letting the weather in? We fit new Velux roof windows to bring light into a room, and repair leaking or misted ones — resealing, reflashing and stopping the drips, without replacing a window that doesn't need it.",
+    why: {
+      title: "Why a roof window is only as good as its flashing",
+      body: [
+        "A roof window sits in the part of the house that takes the most weather, and it's only as watertight as the flashing kit and the seals around it. When those perish, water works in around the frame — and it usually shows up as a stain on the plasterboard below, well before anyone would call it a leak.",
+        "Fitted properly, a Velux turns a dark loft or bathroom into a bright room. Fitted or sealed badly, it's a standing invitation for damp. Most of the roof-window trouble we're called out to isn't the glass at all — it's the flashing and the seal, which is exactly the part a careful job gets right.",
+      ],
+    },
+    offers: {
+      title: "What we do with roof windows",
+      intro:
+        "New installations and repairs to existing units — whichever your roof actually needs.",
+      items: [
+        {
+          title: "New Velux installation",
+          body: "Bringing light into a loft, landing or bathroom. We cut in the new window, fit the correct flashing kit for your roof covering — slate or tile — and make the surround watertight and tidy, inside and out.",
+        },
+        {
+          title: "Leaks, flashing & reseals",
+          body: "The common one. When an existing roof window lets water in, it's nearly always the flashing kit or perished seals, not the glass. We renew the flashing, reseal the frame and stop the drip — no need to replace a sound window.",
+        },
+        {
+          title: "Like-for-like replacement",
+          body: "If an old roof window is genuinely past saving — rotten frame, failed glazing, or simply decades old — we take it out and fit a new one in the same opening, so you get a sound, efficient window without altering the roof around it.",
+        },
+      ],
+    },
+    pitch: {
+      title: "Why the flashing matters more than the window",
+      body: [
+        "Anyone can drop a window into a hole in a roof. The difference between one that lasts twenty years and one that leaks by next winter is the flashing kit and the seal detailing around it — the unglamorous part that doesn't show in a photo but decides whether the thing keeps water out.",
+        "That's the part we take care over, on a new fit and on a repair alike. It's also why we'd rather fix the flashing on a window you already have than sell you a new one you don't need.",
+      ],
+      points: [
+        "The correct flashing kit for your roof covering, fitted properly.",
+        "Repairs that fix the actual fault, not a full replacement you don't need.",
+        "“Before & after” photos sent to your phone.",
+      ],
+    },
+    faqs: [
+      {
+        question: "Do you only fit Velux, or other roof windows too?",
+        answer:
+          "“Velux” is the name most people know, and it's the make we most often fit, but the same work applies to other roof-window brands such as Fakro or RoofLite. Tell us what you've got, or what you'd like, and we'll sort the right window and the matching flashing kit for your roof.",
+      },
+      {
+        question: "My roof window is leaking — does the whole thing need replacing?",
+        answer:
+          "Usually not. The large majority of roof-window leaks come down to the flashing kit or perished seals around the frame, not a fault with the window itself. We find where the water is actually getting in and repair that, and only suggest a new unit if the frame or glazing is genuinely past it.",
+      },
+      {
+        question: "Can you fit a Velux into any roof?",
+        answer:
+          "Most pitched roofs, slate or tile, yes — that's the everyday case. Very shallow pitches, flat roofs or unusual coverings need the right window and flashing for that situation, so send us a photo of the roof and the spot you have in mind and we'll tell you honestly what's possible.",
+      },
+    ],
+    cta: {
+      title: "Thinking about a roof window?",
+      intro:
+        "Whether it's a new Velux to light up a loft or a leaking one that needs sorting, send us a photo and we'll tell you what it needs and what it'll cost.",
     },
   },
 ];

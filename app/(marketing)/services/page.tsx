@@ -9,10 +9,10 @@ import { ArrowRightIcon, CheckIcon } from "@/components/ui/icons";
 /**
  * /services — the overview.
  *
- * Reads `listedServices`, so the four with their own page and the health check
- * (which has `href: null` and lives here rather than on a page of its own) come
- * from the same list the homepage grid and footer use. An unlisted service —
- * cherry-picker-hire today — cannot appear here by anyone forgetting to filter.
+ * Reads `listedServices` — the six roofing services, each with its own page
+ * (velux-windows the newest) — the same list the homepage grid and footer use.
+ * An unlisted service — cherry-picker-hire today — cannot appear here by anyone
+ * forgetting to filter.
  *
  * The per-service summaries are each page's own `offers` list, so this page and
  * the page it links to cannot drift apart: there is one copy of that sentence.

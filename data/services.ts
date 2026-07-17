@@ -6,6 +6,7 @@ import {
   HealthCheckIcon,
   LeakIcon,
   TileIcon,
+  VeluxIcon,
 } from "@/components/ui/icons";
 
 type ServiceBase = {
@@ -113,6 +114,33 @@ export const services: Service[] = [
       "Worried about your roof after a bad storm? We can come and take a look, take some photos for you, and give you honest peace of mind.",
     accent: "graphite",
     icon: HealthCheckIcon,
+  },
+  {
+    // A real, active service the client confirmed they sell, carved out of the
+    // earlier "no new service pages" decision the same way cherry-picker-hire
+    // was — but, unlike cherry-picker-hire, it IS listed. Its economics resemble
+    // the core roofing services (no day-rate/fuel travel model), so it reuses the
+    // shared town-service template and the 31-town copyTone logic as-is.
+    //
+    // CERTIFICATION: no specific Velux accreditation is held, so nothing here or
+    // in the page copy may claim "Velux Certified Installer" or similar. The copy
+    // stays at general competence — same discipline as everywhere on this build.
+    // "Velux" is used as the genericised term the public searches; the work is
+    // fitting and repairing roof windows.
+    //
+    // Real photo evidence exists and is wired: data/gallery.ts's
+    // `velux-windows-keighley-rd-colne` job has matchedService "velux-windows"
+    // (and matchedTown "colne"), so the base page shows real work and Colne's
+    // town page gets genuine local evidence.
+    id: "velux-windows",
+    listed: true,
+    href: "/velux-windows",
+    title: "Fitting & Repairing Velux Windows",
+    formalName: "Velux Window Installation & Repairs",
+    description:
+      "Want more light in a loft, or a leaking roof window put right? We fit new Velux roof windows and repair existing ones — resealing the glazing, renewing the flashing kit, and stopping the drips around the frame.",
+    accent: "cedar",
+    icon: VeluxIcon,
   },
   {
     // Confirmed by the client as a real service they sell — operated hire, i.e.

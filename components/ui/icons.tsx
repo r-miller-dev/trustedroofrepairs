@@ -111,6 +111,18 @@ export function HealthCheckIcon(props: IconProps) {
   );
 }
 
+/** Velux / roof windows — a pitched roof with an inset window and glazing bar. */
+export function VeluxIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 11.5 12 4l9 7.5" />
+      <path d="M5.5 10v9.5h13V10" />
+      <rect x="9" y="12.5" width="6" height="7" rx="0.5" />
+      <path d="M9 16h6" />
+    </Icon>
+  );
+}
+
 /** Operated cherry picker hire — a truck with a boom and basket raised. */
 export function CherryPickerIcon(props: IconProps) {
   return (

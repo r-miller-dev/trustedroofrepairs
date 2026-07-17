@@ -49,6 +49,10 @@ export const accents = {
   water: { 50: "#eaf4f8", 100: "#d3e9f1", 600: "#0e6f8e" },
   brick: { 50: "#fbefee", 100: "#f6dbd9", 600: "#a3302a" },
   graphite: { 50: "#f0f2f5", 100: "#e0e4ea", 600: "#4a5a70" },
+  // Velux windows — timber frame. 6th accent, added when velux-windows became a
+  // listed service. >= 4.5:1 on white (7.09:1) and limestone-50 (6.69:1), per
+  // the note above; a warm brown, distinct at icon size from clay's terracotta.
+  cedar: { 50: "#f3efe8", 100: "#e7ddcc", 600: "#6f5334" },
 } as const;
 
 export type AccentName = keyof typeof accents;

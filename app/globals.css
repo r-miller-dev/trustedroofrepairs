@@ -75,6 +75,10 @@
   --color-graphite-100: #e0e4ea;
   --color-graphite-600: #4a5a70;
 
+  --color-cedar-50: #f3efe8; /* velux windows — timber frame */
+  --color-cedar-100: #e7ddcc;
+  --color-cedar-600: #6f5334; /* 7.09:1 on white, 6.69:1 on limestone-50 */
+
   /* -- Signal ---------------------------------------------------------------
      --color-whatsapp is a darkened WhatsApp green holding white text at 5.36:1;
      the real brand green fails as a button fill at 1.98:1. --color-whatsapp-bright
