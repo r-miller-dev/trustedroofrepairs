@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { absoluteUrl, contact } from "@/lib/design-tokens";
-import { buildMetadata } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/design-tokens";
+import { buildMetadata, businessId } from "@/lib/seo";
 import { galleryJobs } from "@/data/gallery";
 import { parishes, parishBySlug, homeTown, type Parish } from "@/data/parishes";
 import { workPhotos } from "@/data/photos";
@@ -235,57 +235,39 @@ export default async function AreaPage({ params }: PageProps<"/areas/[slug]">) {
    * root layout renders on every page including this one. Repeating them here
    * would be a second, partial definition of the same `@id`.
    *
-   * The `@id` is that same site-wide business node (lib/seo.ts); every town page
-   * points at the one entity rather than declaring 31 separate businesses, which
-   * is what `areaServed` is for.
+   * `provider` REFERENCES that same site-wide business node (`businessId` from
+   * lib/seo.ts) rather than redeclaring it. An earlier version restated the node
+   * inline with the display-format phone (`07486 534895`, vs the canonical
+   * `+447486534895`) and a trailing-slash `url`, which a crawler reads as a
+   * second, conflicting definition of the same `@id` across every area page
+   * (audit C3). One node, referenced everywhere; `areaServed` is what scopes
+   * this page to its place — one business, based in Colne, serving this town.
    */
-  const businessId = absoluteUrl("/#business");
   const jsonLd = {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "RoofingContractor",
-        "@id": businessId,
-        name: "Trusted Roof Repairs",
-        url: absoluteUrl("/"),
-        telephone: contact.phoneDisplay,
-        address: {
-          "@type": "PostalAddress",
-          addressLocality: homeTown,
-          addressRegion: "Lancashire",
-          addressCountry: "GB",
-        },
-        areaServed: parishes.map((entry) => ({
-          "@type": "Place",
-          name: entry.name,
-        })),
+    "@type": "Service",
+    name: `Roof repairs in ${parish.name}`,
+    serviceType: "Roof repair",
+    url: absoluteUrl(`/areas/${parish.slug}`),
+    provider: { "@id": businessId },
+    areaServed: {
+      "@type": "Place",
+      name: parish.name,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: parish.name,
+        addressRegion: parish.county,
+        addressCountry: "GB",
       },
-      {
-        "@type": "Service",
-        name: `Roof repairs in ${parish.name}`,
-        serviceType: "Roof repair",
-        url: absoluteUrl(`/areas/${parish.slug}`),
-        provider: { "@id": businessId },
-        areaServed: {
-          "@type": "Place",
-          name: parish.name,
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: parish.name,
-            addressRegion: parish.county,
-            addressCountry: "GB",
-          },
-        },
-        hasOfferCatalog: {
-          "@type": "OfferCatalog",
-          name: `Roofing services in ${parish.name}`,
-          itemListElement: listedServices.map((service) => ({
-            "@type": "Offer",
-            itemOffered: { "@type": "Service", name: service.formalName },
-          })),
-        },
-      },
-    ],
+    },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: `Roofing services in ${parish.name}`,
+      itemListElement: listedServices.map((service) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: service.formalName },
+      })),
+    },
   };
 
   return (

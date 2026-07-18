@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { absoluteUrl, contact } from "@/lib/design-tokens";
+import { businessId, jsonLdScript } from "@/lib/seo";
 import type { ListedService } from "@/data/services";
 import type { ServicePageContent } from "@/data/service-content";
 import { galleryJobs } from "@/data/gallery";
@@ -106,60 +107,77 @@ function townServiceIntro(
 }
 
 /**
- * RoofingContractor (a LocalBusiness subtype) + the Service it provides in this
- * one town. Modelled on the graph /areas/[slug] emits, and points at the same
- * site-wide business node (`/#business`) rather than declaring a fresh business
- * per page — `areaServed` is what scopes it to the town.
+ * The page's structured data: the Service it describes, plus a FAQPage built
+ * from the same approved Q&A the page renders below.
  *
- * Deliberately absent, same as the area pages: `aggregateRating`/`review` (the
- * testimonials are placeholder — CLAUDE.md), and `geo`/street address/openingHours
- * (nothing in reference/ records them; §0 says do not invent).
+ * EMITTED ON BOTH SHAPES. The base head-term pages (`/gutters`) are the ones
+ * most likely to rank and earn links, so they must not be left carrying only
+ * the sitewide business node — an earlier version gated this whole block on
+ * `town`, leaving the flagship pages with no `Service` at all (audit C2). Now it
+ * renders unconditionally; `town` only decides whether the Service is scoped to
+ * a place.
+ *
+ * PROVIDER IS A REFERENCE, NOT A REDECLARATION. `provider` points at the single
+ * business node — `businessId`, declared once in the root layout (lib/seo.ts) —
+ * rather than a fresh RoofingContractor per page. The previous version redeclared
+ * that node here with the *display* phone format (`07486 534895`, vs the
+ * canonical `+447486534895`) and a trailing-slash `url`, which a crawler reads
+ * as a second, conflicting definition of the same `@id` across 150+ pages
+ * (audit C3). One node, referenced everywhere; `areaServed` is what scopes a
+ * town page to its place.
+ *
+ * Deliberately absent, same as before and for the same reasons (CLAUDE.md):
+ * `aggregateRating`/`review` (they live on the business node in lib/seo.ts, not
+ * here) and `geo`/street address/openingHours (nothing in reference/ records
+ * them; §0 says do not invent). `FAQPage` is Google-rich-result-ineligible on a
+ * commercial site (Aug 2023) but is read by AI answer engines — the reason for
+ * adding it to these pages; see lib/seo.ts.
  */
-function townServiceJsonLd(
+function serviceJsonLd(
   service: ListedService,
-  parish: Parish,
-  url: string,
+  content: ServicePageContent,
+  town: { parish: Parish; href: string } | undefined,
 ) {
-  const businessId = absoluteUrl("/#business");
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "RoofingContractor",
-        "@id": businessId,
-        name: "Trusted Roof Repairs",
-        url: absoluteUrl("/"),
-        telephone: contact.phoneDisplay,
-        address: {
-          "@type": "PostalAddress",
-          addressLocality: homeTown,
-          addressRegion: "Lancashire",
-          addressCountry: "GB",
-        },
-        areaServed: {
-          "@type": "Place",
-          name: parish.name,
-        },
-      },
-      {
-        "@type": "Service",
-        name: `${service.formalName} in ${parish.name}`,
-        serviceType: service.formalName,
-        url: absoluteUrl(url),
-        provider: { "@id": businessId },
-        areaServed: {
-          "@type": "Place",
-          name: parish.name,
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: parish.name,
-            addressRegion: parish.county,
-            addressCountry: "GB",
+  const serviceNode = {
+    "@type": "Service",
+    name: town
+      ? `${service.formalName} in ${town.parish.name}`
+      : service.formalName,
+    serviceType: service.formalName,
+    // Listed, rendered services always have an href (resolveService throws
+    // otherwise); `?? ""` only satisfies the `string | null` type.
+    url: absoluteUrl(town ? town.href : service.href ?? ""),
+    provider: { "@id": businessId },
+    ...(town
+      ? {
+          areaServed: {
+            "@type": "Place",
+            name: town.parish.name,
+            address: {
+              "@type": "PostalAddress",
+              addressLocality: town.parish.name,
+              addressRegion: town.parish.county,
+              addressCountry: "GB",
+            },
           },
-        },
-      },
-    ],
+        }
+      : {}),
   };
+
+  const graph: Record<string, unknown>[] = [serviceNode];
+
+  if (content.faqs.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: content.faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      })),
+    });
+  }
+
+  return { "@context": "https://schema.org", "@graph": graph };
 }
 
 export function ServicePageLayout({
@@ -204,20 +222,16 @@ export function ServicePageLayout({
 
   return (
     <>
-      {town && (
-        <script
-          type="application/ld+json"
-          // See the gallery route for why `<` is escaped: a literal "</script>"
-          // inside any string would close this tag early. Town names come from
-          // hand-written data/parishes.ts and contain none today — a fact about
-          // the current data, not a guarantee about it.
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(
-              townServiceJsonLd(service, town.parish, town.href),
-            ).replace(/</g, "\\u003c"),
-          }}
-        />
-      )}
+      <script
+        type="application/ld+json"
+        // jsonLdScript escapes `<` so a literal "</script>" inside any string
+        // can't close this tag early. Renders on the base page and the town
+        // variants alike — see serviceJsonLd.
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript(serviceJsonLd(service, content, town)),
+        }}
+      />
+
 
       <section className="pt-band pb-band-sm bg-limestone-50">
         <div className="mx-auto max-w-6xl px-4">
