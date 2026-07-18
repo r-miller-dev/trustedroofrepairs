@@ -3,7 +3,6 @@ import Link from "next/link";
 import { listedServices } from "@/data/services";
 import { findServicePage } from "@/data/service-content";
 import { CtaBand } from "@/components/site/CtaBand";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ArrowRightIcon, CheckIcon } from "@/components/ui/icons";
 
 /**
@@ -29,10 +28,23 @@ export default function ServicesPage() {
     <>
       <section className="pt-band pb-band-sm bg-limestone-50">
         <div className="mx-auto max-w-6xl px-4">
-          <SectionHeading
-            title="Our specialised roofing services"
-            intro="We are Colne's experts in the little things. From clearing out stubborn gutter blockages to replacing blown slates, we provide fast, friendly, and affordable solutions for jobs the big companies ignore."
-          />
+          {/* The hub's own H1. It was a SectionHeading (an <h2>) before, which
+              left /services as the one indexed page with no <h1> at all — the
+              "What we do best" band below is its first heading and is correctly
+              an <h2>, so this restores the level it was missing rather than
+              demoting anything. */}
+          <div className="max-w-3xl">
+            <h1 className="text-display-md">
+              Our specialised roofing services
+            </h1>
+            <div className="rule-pitch mt-4 h-1 w-20 rounded-full" />
+            <p className="text-ink-500 mt-4 max-w-2xl text-lg">
+              We are Colne&apos;s experts in the little things. From clearing out
+              stubborn gutter blockages to replacing blown slates, we provide
+              fast, friendly, and affordable solutions for jobs the big
+              companies ignore.
+            </p>
+          </div>
         </div>
       </section>
 
