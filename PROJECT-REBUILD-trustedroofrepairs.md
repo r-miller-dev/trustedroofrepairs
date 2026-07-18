@@ -1011,39 +1011,44 @@ build:
 
 ## Open TODOs before/during build (do not let these slip)
 
-- [ ] **Future stage (Prompt CP2, not yet written): dedicated per-town SEO
-      landing pages for Operated Cherry Picker Hire**, mirroring the /areas/[slug]
-      pattern already built for roofing. Blocked on two prerequisites landing
-      first: /areas/[slug] (Prompt 5) and /cherry-picker-hire (CP1) both need to
-      exist before this makes sense. Design questions to resolve when it's
-      actually spec'd, not now:
-      - **Geography list may differ from roofing's.** The Tier 4 "Extended Reach,
-        different copy tone" treatment for Blackpool exists because a 38-mile
-        round trip doesn't make sense for a quick gutter clean but does for a
-        day-rate plant hire booking — cherry picker hire may reasonably justify a
-        wider or differently-tiered town list than the roofing pages, not
-        necessarily gated by the same "your local guy" framing concern
-      - **URL structure**: likely /cherry-picker-hire/[town-slug], parallel to
-        /areas/[slug], but worth confirming before Prompt 5's route patterns are
-        locked in as the template to copy
+- [x] **CP2 — RESOLVED, committed (3ed39a1).** Cherry-picker-hire per-town
+      landing pages, all 31, cross-linked from area pages. Details below kept
+      as the historical spec.
+      - **Geography: reuse the same 31 towns from data/parishes.ts, no new
+        research.** All already vetted with real landmarks.
+      - **Copy tone: deliberately NOT the same as roofing's Tier 4
+        extendedReach split.** Cherry-picker-hire's day-rate + fuel-at-cost
+        pricing already self-corrects for distance (a customer 30 miles out
+        pays more fuel, it's not a fit problem the way a far-away quick gutter
+        clean is) — write consistent, confident framing across all 31 towns
+        ("we'll bring the truck out, fuel costs based on distance, confirmed
+        at quote"), not a two-tier apologetic/confident split like roofing
+        uses. This is a deliberate departure from the roofing pattern, not an
+        oversight — flag it as such in the prompt so Claude Code doesn't
+        "correct" it back to match roofing's approach.
+      - **Architecture: a dedicated component, not the shared roofing
+        townServicePage.tsx/ServicePageLayout template.** CP1 was already
+        built bespoke (pricing table, certification section, its own voice)
+        rather than reusing the roofing template — the town pages should
+        follow that same pattern: reuse the town *data* from
+        data/parishes.ts, not the roofing-specific copy templates/tone logic.
+      - **URL structure**: /cherry-picker-hire/[town-slug]
+      - **Cross-link from /areas/[slug]**: once these exist, the area pages'
+        "trades we cover" section should also surface a link to the local
+        cherry-picker-hire page, not just the 5 roofing services — consistent
+        with how real offerings get surfaced there
       - **No per-town real photo evidence available** — the cherry-picker-hire
-        gallery entry (CP0) has no matchedTown (it's a multi-year accumulated
-        portfolio, not tied to one location), so these pages can't do what the
-        roofing area pages do (swap in real local job photos per town) — generic
-        equipment/operator photos only, unless/until town-specific cherry-picker
-        photos exist
-      - **Duplicate-content discipline applies exactly as it did for Prompt 5** —
-        genuinely localized copy per town, not spun text, same standard already
-        established there
+        gallery entry (CP0) has no matchedTown (multi-year accumulated
+        portfolio, not tied to one location) — generic equipment/operator
+        photos only, unless/until town-specific cherry-picker photos exist
+      - **Duplicate-content discipline applies exactly as it did for Prompt 5**
+        — genuinely localized copy per town, not spun text
 
-- [ ] **Future stage (not yet written): Velux Window Installation as a real
-      dedicated service + full town matrix.** Client-confirmed real active
-      service (not capability-proof-only like the other excluded categories) —
-      carved out of the earlier "no new service pages" decision the same way
-      cherry-picker-hire was. Likely simpler to build than cherry-picker-hire
-      was, since the shared town-service infrastructure (townServicePage.tsx
-      from ST1/ST2) already exists and this service's economics resemble the
-      core roofing services rather than plant hire:
+- [x] **Velux — RESOLVED, committed (cb3ae40).** Full service + 31-town matrix,
+      reusing the shared template as planned, since the shared town-service
+      infrastructure (townServicePage.tsx from ST1/ST2) already existed and
+      this service's economics resemble the core roofing services rather than
+      plant hire. Details below kept as the historical spec.
       - **Geography probably doesn't need its own analysis** — unlike
         cherry-picker-hire's day-rate travel economics, Velux installation
         likely just reuses the same 31-town list and tier/copyTone logic
@@ -1058,20 +1063,25 @@ build:
         carry town information (if they're job-specific rather than an
         accumulated portfolio like cherry-picker-hire's, per-town real photo
         evidence might actually be possible here, unlike cherry-picker-hire)
-      - **Certification check needed before writing copy** — same discipline
-        as CP1's IPAF/CSCS confirmation before claiming "qualified operator":
-        confirm whether any real Velux-specific installer accreditation is
-        held before the page copy claims anything beyond general competence
+      - **Certification confirmed: no specific Velux accreditation held.**
+        Copy must stay at general competence — no "Velux Certified Installer"
+        or similar claim. Same discipline as everywhere else on this build:
+        don't name an accreditation that isn't real.
       - **URL structure**: /velux-windows/[town], consistent with the existing
         pattern
       - services.ts needs a new entry (id velux-windows, listed: true, href
-        /velux-windows) and a nav item, same as cherry-picker-hire got
-      - **Sequencing note**: this now stacks behind cherry-picker-hire's own
-        deferred per-town pages, both queued for after Prompts 6b–10 finish
-        core launch work. Worth being aware the post-launch backlog is growing,
-        not shrinking, as these real-business-driven additions keep surfacing —
-        not a problem, just worth naming so it's a deliberate queue rather than
-        losing track of how much is actually queued up
+        /velux-windows). **No top-nav item** — corrected after Claude Code
+        caught that my original "same as cherry-picker-hire" instruction was
+        pattern-matched without re-deriving why: cherry-picker-hire needed nav
+        placement as a deliberate prominence decision for a genuinely new
+        business line, but Velux is listed: true, already reachable via the
+        services grid, /services, the footer, and every area page's
+        cross-link section. A 9th nav item adds real regression risk (the
+        header's already been fixed twice for overflow/dead-zone issues) for
+        zero reachability benefit.
+      - **Confirmed sequencing: builds second, after CP2 (cherry-picker-hire)
+        is done.** Both still wait until Prompts 8-10 (image migration, QA,
+        deploy prep) finish core launch work — this stays post-launch scope.
 
 - [x] gallery-intake/ — **resolved: created, populated, and processed (386 images
       → 13 jobs, capped to 12/job); Cherry-Picker-Hire folder now also in progress
@@ -1092,6 +1102,14 @@ build:
       fake-Trustpilot-badge finding logged below)**
 - [ ] DNS registrar / GSC property check (light-touch, not migration-critical, but
       still needed for go-live per §12)
+- [ ] **HARD PRE-DEPLOY REQUIREMENT — set NEXT_PUBLIC_GA4_ID=G-WYY6T9CCRT in
+      Vercel's production environment.** GA4 ID moved from hardcoded to
+      env-var-gated (correct fix — prevents preview/dev deploys polluting the
+      real GA4 property), but this makes it opt-in: if this var isn't set at
+      deploy time, Analytics.tsx returns null and production analytics goes
+      dark with NO error, just silently missing data. Do not deploy without
+      setting this. Not a code task — a manual Vercel dashboard step for
+      Richard when connecting the project.
 - [x] Real reviews — **fully resolved and verified live: 8 genuine 5-star
       reviews replacing all 3 invented testimonials, confirmed across
       homepage/reviews/area pages, AggregateRating JSON-LD in place**
@@ -1834,3 +1852,241 @@ build:
   only this file is chat-owned. Asked for docs/stage-8-image-migration.md,
   which also resolves the earlier stage-8 naming collision properly by having
   "stage-8" finally refer to the actual Prompt 8 content.
+- **{{date}}** — Planned both deferred stages properly before writing prompts,
+  per client request (waiting on the Prompt 8/9 summary before sending
+  anything). Three decisions confirmed: (1) cherry-picker-hire reuses the same
+  31 towns, no new geography research; (2) no real Velux-specific
+  certification held, copy stays general-competence-only; (3) build order is
+  cherry-picker-hire (CP2) first, then Velux. Key architectural distinction
+  drawn: Velux is shaped like the existing 5 roofing services (reuse
+  townServicePage.tsx/ServicePageLayout directly, reuse the 31-town copyTone
+  logic as-is), while cherry-picker-hire is NOT (day-rate + fuel-at-cost
+  pricing self-corrects for distance, so it deliberately does NOT get
+  roofing's two-tier local/extendedReach apologetic framing — flagged
+  explicitly as a deliberate departure so it doesn't get "corrected" back to
+  match roofing's pattern when built). Cherry-picker-hire gets its own
+  dedicated component, consistent with how CP1 itself was built bespoke
+  rather than shoehorned into the roofing template. Both TODO entries updated
+  with finalized decisions, ready to become real prompts once Prompt 8/9 wrap
+  up. Nothing sent to Claude Code yet.
+- **{{date}}** — Stages 8 and 9 committed (15a5442+1679a57, 775651b).
+  Stage 9 (QA) found and fixed two real defects: duplicate <title> between
+  /gutters and /gutters/colne (Colne is the home town, hub and town-specific
+  titles collided) — now 218/218 unique; CtaBand contrast at 4.23:1, under AA,
+  fixed to ~5.45:1 via text-brand-50, Lighthouse color-contrast now passes.
+  app/not-found.tsx built (branded 404, full nav, noindex). 214 internal links
+  resolve, no horizontal overflow 360-1920px, 8 real reviews + AggregateRating
+  5.0/8 confirmed rendering, areaServed's 29-town scope confirmed correct,
+  1024-1279px hamburger fallback confirmed working with all 8 items. Lighthouse
+  SEO 100, Best Practices 93-100, Accessibility 96. Two residual a11y items
+  (desktop-only target-size, a label-in-name false positive) deliberately
+  reviewed and accepted rather than risk re-touching the already
+  multiple-times-debugged header — reasoning in the stage doc, not just
+  skipped. GA beacon console "error" attributed to sandbox environment, not a
+  real bug — worth a sanity check once actually deployed to confirm.
+  **Open question, not yet resolved**: report says 217/218 unique meta
+  descriptions — one duplicate remains, not called out as found-or-fixed like
+  the title issue was. Asked which page and whether it shares the title
+  issue's root cause (likely /gutters vs /gutters/colne again) before treating
+  Stage 9 as fully closed.
+- **{{date}}** — Resolved: not a duplicate, a genuine ambiguity in the "217/218"
+  wording. Verified against all 218 prerendered files: 0 duplicate description
+  groups, 1 page with no description at all — Next's internal _global-error
+  fallback (500 boundary), not a real content page. Not in sitemap, not
+  linked anywhere, only ever serves on HTTP 500 which is its own non-indexing
+  signal — correctly left as-is, unrelated to the /gutters-vs-colne title
+  issue. Agreed to add noindex + description anyway as cheap belt-and-braces
+  hardening (non-blocking), and to tighten docs/stage-9-qa.md's wording so
+  "217/218" can't misread as a collision again. **Stage 9 fully closed. Clear
+  for Prompt 10.**
+- **{{date}}** — Client decision: CP2 (cherry-picker-hire town pages) and
+  Velux move from post-launch backlog to pre-launch scope — wants both fully
+  built and linked before going live, not after. Prompt 10 unaffected (doesn't
+  actually deploy), but the real "connect to Vercel" step now waits on both.
+  CP2 prompt written from the already-locked planning decisions, plus one new
+  design call: town pages get a short pricing teaser + link back to
+  /cherry-picker-hire for the full 14-model table, not the whole table
+  repeated 31 times — avoids duplicating a large content block across every
+  town page, same duplicate-content discipline applied everywhere else.
+- **{{date}}** — Prompt 10 done. README.md was the only genuine gap (still the
+  create-next-app default) — replaced with a real one: stack, prerequisites,
+  setup, env-var table, scripts, images note, Vercel connect steps. Everything
+  else was already correctly in place and verified, not assumed: Web3Forms key
+  and GA4 ID both read from env vars (no hardcoded values found on a full-tree
+  grep), graceful fallback confirmed, .env.example well-documented,
+  .gitignore correctly excludes real values. **Deliberately did not add
+  images.domains** — it's deprecated in this Next version (superseded by
+  remotePatterns, per AGENTS.md's deprecation guidance) and nothing needs it
+  anyway (every next/image source is local since Stage 8's WebP migration;
+  the only remote URLs — Google Maps iframe, analytics script — aren't
+  next/image sources). Reasoning documented in next.config.ts itself and the
+  README's Images section, pointing to remotePatterns as the correct future
+  approach if a remote source is ever added. **Prompts 1-10 all complete.**
+  Remaining before actual deploy: CP2 (sent, awaiting report), then Velux —
+  both now pre-launch per the sequencing change, then connect to Vercel.
+- **{{date}}** — CP2 done: dedicated cherryPickerTownPage.tsx (not the roofing
+  template), 31 static pages at /cherry-picker-hire/[town-slug]. Localized
+  intro uses a genuine 3-way placeSentence (home town/over the Yorkshire
+  border/rest of Lancashire), Colne special-cased to avoid an "about 0 miles"
+  absurdity. Confident framing confirmed consistent across all 31 (Blackpool
+  reads the same as Colne, no apologetic split). Pricing teaser links back to
+  the full table rather than duplicating it. Schema kept out of the
+  RoofingContractor spine as required. Area pages now cross-link via a new
+  "Also from us" block below the roofing five. Sitemap +31, enumerated
+  separately from the roofing cross-product. tsc/eslint/build clean, spot-
+  checked across Colne/Haworth/Blackpool/Laneshaw Bridge. **Open**: reported
+  255 static pages vs the expected 218+31=249 — asked for reconciliation
+  (likely just non-content routes like robots.txt/sitemap.xml/manifest/
+  favicon/not-found counted in Next's raw build output but not Stage 9's
+  content-page count, not assumed without confirming).
+- **{{date}}** — Reconciliation confirmed correct (was asset routes:
+  sitemap.xml/robots.txt/manifest/icon/apple-icon/favicon, not HTML —
+  content-HTML went 218→249, exactly +31, no real discrepancy). CP2 committed
+  (3ed39a1). **Velux done and committed (cb3ae40)**: reused the shared
+  template + 31-town copyTone logic directly, the deliberate opposite of CP2's
+  bespoke build. Copy written from scratch, general-competence only, with an
+  unprompted FAQ addition disclosing other roof-window brands are also fitted
+  — keeps "Velux" honest as a search term rather than implying brand
+  exclusivity, good instinct. Real evidence wired: the
+  velux-windows-keighley-rd-colne job correctly resolved to matchedTown:
+  colne — this is the exact job that was flagged as a street-name collision
+  risk back at Prompt 5 (Keighley Road in Colne vs the town of Keighley);
+  seeing it resolve correctly now confirms that fix has held under real use.
+  New 6th accent colour (cedar #6f5334) properly integrated across theme/TS/
+  Card.tsx accent maps, contrast-checked, ServicesGrid reflowed for 6 items.
+  Confirmed the "should come free" prediction from planning was correct —
+  sitemap/footer/services/home-grid/area cross-links all picked up the new
+  service automatically via listedServices, no edits needed. Proactively
+  checked for the Stage-9-style duplicate-title trap this time rather than
+  waiting to be caught — 281/281 distinct, confirmed. No nav item, per the
+  corrected decision. Numbers all reconcile cleanly: 287 routes (+32 = 31
+  towns + 1 base), 281 HTML files (249+32). **Both CP2 and Velux fully done.
+  All content work for pre-launch scope is complete.**
+  Left open: 3 unrelated uncommitted files (.env.example, lib/analytics.ts,
+  next.config.ts) — asked Claude Code to explain what's actually in those
+  diffs before deciding whether to commit or discard, rather than leaving
+  them dangling the way the Stage 6-8 backlog once did.
+- **{{date}}** — All 3 files confirmed meaningful, not stale. lib/analytics.ts
+  + .env.example: GA4 ID moved from hardcoded G-WYY6T9CCRT to
+  process.env.NEXT_PUBLIC_GA4_ID — genuine bug fix (prevents Vercel previews/
+  local dev from polluting the real GA4 property, since Analytics.tsx
+  correctly returns null when unset). **Real risk surfaced**: this makes
+  production analytics silently dependent on the Vercel env var actually
+  being set — no error if missed, just no data. Added as a hard pre-deploy
+  TODO rather than just a commit-message note, since the site hasn't been
+  connected to Vercel yet and this is a manual step easy to forget between
+  now and whenever that happens. next.config.ts: pure comment, documents why
+  the config stays empty — kept for future-proofing value despite zero
+  behavioural change. Commit plan: analytics/env as one logical commit with
+  the Vercel caveat noted in the body, next.config.ts folded in or separate
+  per Claude Code's judgment. PROJECT-REBUILD's 210 uncommitted lines
+  confirmed as staleness (behind since the f5f5bf4 sync, not active editing) —
+  instructed to overwrite wholesale with the current version and commit,
+  per the standing rule.
+- **{{date}}** — Full SEO audit run pre-launch (7 specialist agents + on-page,
+  277 URLs crawled). Score 69/100. Independently validated several prior
+  decisions: self-serving-reviews finding (no star snippets, structural not a
+  defect — matches the research done at RV1), month-precision review dates
+  (valid, deliberate), honest SAB address modeling, DMCC compliance PASS on
+  the rebuild itself (§2's live-site issue independently re-confirmed as the
+  most urgent item overall, ranking above everything in this audit).
+  **New nuance, same shape as the review-snippet finding**: FAQPage schema
+  stopped producing Google rich results for commercial sites since Aug 2023 —
+  still worth adding for AI/LLM citation value, but don't expect SERP visual
+  changes from it.
+  **Most important finding, needs a real decision before launch**: 217
+  service×town pages measured at ~93% word-for-word duplicate (7% unique per
+  town), area pages ~79% — textbook thin/doorway-page shape regardless of
+  honesty. Self-critique: when the service×town architecture was approved
+  (§11c), the honesty of shared content was weighed but the algorithmic
+  thin-content risk wasn't weighed explicitly enough — those are different
+  questions, and this audit is right to separate them. **Recommended (not yet
+  decided) hybrid fix**: expand real per-town content for Tiers 1-2 (19 towns,
+  the actual regularly-served market) using the underused parishes.ts
+  landmark/district data; noindex/canonical-to-hub Tiers 3-4 (12 towns,
+  lower real value) rather than expanding content that doesn't reflect real
+  business reach — keeps them functional/reachable, just out of the index,
+  with /areas/{town} (less duplicated at 79%) carrying the local-presence
+  signal instead. Open question asked: does the audit's 217-page duplication
+  figure bundle in cherry-picker-hire's 31 bespoke-built CP2 pages, which may
+  score meaningfully better on uniqueness than the 186 roofing-template pages
+  — affects how much of this is really a 186-page problem vs 217.
+  Other critical/high findings: conflicting @id schema node (different phone
+  formats redeclared per-page across 155+ pages instead of referencing the
+  canonical business node — real NAP-consistency problem, flagged
+  independently by 3 audit agents); base service pages (the flagship,
+  most-likely-to-rank pages) emit no Service/BreadcrumbList schema at all
+  (gated on town existing); no named practitioner anywhere (E-E-A-T ~52,
+  expertise 40/authority 30) — Richard appears only inside review quotes.
+  **Approved as one batch, no real judgment call needed**: un-gate base
+  service page schema, fix the @id conflict, add FAQPage JSON-LD from
+  existing content.faqs (~190 pages), add security headers, add missing
+  /services h1, track the mailto click.
+  **Needs Richard's input, not a technical decision**: naming him on /about
+  with a real photo and honestly-stated (not invented) experience.
+  Two lower-priority items connect to already-open TODOs, not new problems:
+  email domain mismatch (trustedroofrepairscolne.co.uk vs
+  trustedroofrepairs.uk — same old-domain question open since Stage 1) and
+  geo precision (blocked on the still-missing exact address).
+  Full audit (FULL-AUDIT-REPORT.md, ACTION-PLAN.md) to move into docs/ as
+  Claude Code's own technical record. PDF generation held off unless
+  specifically wanted for client sharing.
+- **{{date}}** — Confirmed: the audit's "217 pages" was a miscount lumping
+  CP2 (cherry-picker-hire) in with the roofing template. Real picture: 186
+  roofing-template pages (6 services × 31 towns, ~93% identical, only H1/
+  ~50-word intro/CTA vary) are the actual duplication problem, plus the 31
+  area pages at ~79%. CP2's 31 pages are architecturally separate
+  (cherryPickerTownPage.tsx, not ServicePageLayout) and score meaningfully
+  better — ~150-word bespoke per-town intro (landmarks, road distance,
+  3-way placeSentence split) vs the roofing template's ~50 words. **CP2 is
+  now the concrete reference standard for what adequate per-town uniqueness
+  looks like when C1 gets fixed** — not swept into the same noindex/expand
+  decision. Approved batch shipped and verified against the running app, not
+  just the diff: C2 (base service pages confirmed emitting a real Service
+  node), C3 (@id conflict fixed — single business node, telephone normalized
+  to +447486534895 everywhere, the display-format duplicate gone — resolves
+  the NAP-consistency problem 3 audit agents flagged independently), FAQPage
+  JSON-LD (confirmed present on base+186 town pages, correctly absent on area
+  pages which don't have that content), security headers (confirmed present
+  in actual response headers), /services h1 (confirmed exactly one renders).
+  HSTS/CSP deliberately deferred rather than guessing a CSP that could break
+  Maps/gtag on launch day. Mailto tracking: confirmed already working via the
+  href-based listener, not the audit's suggested data-track attribute (which
+  would have been dead code since the listener doesn't read that attribute
+  for email) — correctly left alone rather than adding a no-op.
+- **{{date}}** — C1 (the audit's top finding) fully resolved and verified.
+  114 Tier 1-2 pages expanded to genuinely bespoke ~130-160 word per-town
+  intros (districtSentence helper mirroring the area pages, built from real
+  parishes.ts landmark/distance/district data) — matches CP2's proven
+  benchmark, confirmed varied by town and service noun, not templated. 72
+  Tier 3-4 pages correctly noindexed with canonical pointing to their
+  /areas/{town} hub instead, left at their original short word count
+  (correctly not expanded, since they're being deindexed rather than
+  competed on). Sitemap dropped 277→205, exactly -72. Zero 404s, nav/
+  cross-links/generateStaticParams untouched, CP2 and base service pages
+  confirmed out of scope as instructed. **This closes the single largest
+  structural SEO issue found in the audit.**
+- **{{date}}** — Important finding from the git-status check: **C3 (the @id
+  NAP-consistency fix) was only half-committed.** ServicePageLayout.tsx's half
+  landed in 92a0f37; app/(marketing)/areas/[slug]/page.tsx's half — the 31
+  area pages, arguably the more important half since their whole job is
+  local/NAP signalling — was never committed. Confirmed: the committed HEAD
+  still emits, on every /areas/{town} page, a second conflicting definition of
+  the same @id as the canonical business node, with the old display-format
+  phone (07486 534895 vs canonical +447486534895) and a different areaServed
+  set. This bug was reported "fixed and verified" — but verification was
+  against the working tree, which had the fix, not against what was actually
+  committed. **Process lesson, adopted going forward: "done and verified"
+  reports must state commit status explicitly, not just correctness** — this
+  is at least the third time uncommitted work has caused confusion in this
+  project (Stage 6-8 backlog, the GA4 bundle twice). Also confirmed uncommitted:
+  H3 (/services missing h1 fix). Confirmed clean: FAQPage JSON-LD did land in
+  92a0f37, not missing. PROJECT-REBUILD's 306-line diff confirmed as Richard's
+  own intentional paste of the version I supplied — safe to commit as-is, no
+  investigation needed.
+  **Plan**: amend 92a0f37 to fold in the area-page @id fix (safe, nothing
+  pushed, makes the committed history accurately represent C3 as one coherent
+  fix across both surfaces rather than a misleading split), update
+  docs/stage-c2-c3-service-schema.md to match. H3 lands as its own small
+  commit. GA4 bundle (.env.example/lib/analytics.ts/next.config.ts) gets read
+  properly before proposing a commit grouping, not assumed.
