@@ -65,20 +65,55 @@ function joinLandmarks(landmarks: string[]): string {
 }
 
 /**
- * The local intro module's copy. Two shapes, and — as on /areas/[slug] — they
- * are not variations on each other.
+ * Where the town sits, in a homeowner's words rather than a council's — the
+ * counterpart of the districtSentence on /areas/[slug], and only used by the
+ * expanded Tier 1–2 intro below. Three genuinely different things to say, all
+ * drawn straight from data/parishes.ts and all true: over the county border
+ * (which this Lancashire business crosses on purpose); our own borough of
+ * Pendle; and the rest of Lancashire in between. The "in the {district} area"
+ * clause is dropped where the district name just repeats the county (Skipton is
+ * "North Yorkshire" in both), which would otherwise read as padding.
+ */
+function districtSentence(parish: Parish): string {
+  if (parish.county !== "Lancashire") {
+    const area =
+      parish.district === parish.county ? "" : `, in the ${parish.district} area`;
+    return `${parish.name} is over the county line in ${parish.county}${area} — a border we've crossed for work for years, and one that has never made much odds to a leaking roof.`;
+  }
+  if (parish.district === "Pendle") {
+    return `${parish.name} is in Pendle, the same borough we're in, so it's very much our own patch.`;
+  }
+  return `${parish.name} is in ${parish.district}, just along from our usual patch in Pendle.`;
+}
+
+/**
+ * The local intro module's copy. Three shapes now, and — as on /areas/[slug] —
+ * they are not variations on each other.
  *
- * `extendedReach` is written to turn small jobs away. The only concrete claim it
- * makes about the town is the one that is true: that projects have happened
- * there. It never says "we've done {this service} in {town}", because for the
- * Tier-4 towns the actual evidence is out-of-scope work (industrial roofing in
- * Preston) that the gallery does not even publish — so the service offer there is
- * conditional ("we'd be glad to talk it through"), and the honest last line
- * pointing small jobs elsewhere is the part that must survive any rewrite.
+ * `extendedReach` (Tier 4) is written to turn small jobs away. The only concrete
+ * claim it makes about the town is the one that is true: that projects have
+ * happened there. It never says "we've done {this service} in {town}", because
+ * for the Tier-4 towns the actual evidence is out-of-scope work (industrial
+ * roofing in Preston) that the gallery does not even publish — so the service
+ * offer there is conditional ("we'd be glad to talk it through"), and the honest
+ * last line pointing small jobs elsewhere is the part that must survive any
+ * rewrite.
  *
- * `local` names landmarks and offers the same quick, no-minimum callout the area
- * pages promise. The home town (distance 0) gets its own wording rather than
- * "0 miles away".
+ * `local` splits on TIER, not just tone, because audit finding C1 is about
+ * content depth and the fix is deliberately uneven:
+ *
+ *  - TIER 1–2 (`townServiceIntroExpanded`) get a bespoke ~150-word block, built
+ *    the same honest way CP2's town pages are (data/parishes.ts landmarks,
+ *    district, real road distance) so each of the 114 pages carries genuinely
+ *    localized detail rather than the same 50 words with the name swapped in.
+ *    These are the pages we want indexed and competing.
+ *
+ *  - TIER 3 keeps the original short block. Those pages are noindexed and
+ *    canonicalised to their /areas/{town} page (see townServicePage.tsx), so
+ *    /areas/{town} is what represents the town in search — expanding a page we
+ *    are telling Google not to index would be wasted effort and a mixed signal.
+ *
+ * The home town (distance 0) gets its own wording rather than "0 miles away".
  */
 function townServiceIntro(
   content: ServicePageContent,
@@ -93,6 +128,12 @@ function townServiceIntro(
     ];
   }
 
+  if (parish.tier <= 2) {
+    return townServiceIntroExpanded(content, parish);
+  }
+
+  // Tier 3 — the original short block, kept deliberately: these pages are
+  // noindexed and canonicalised to /areas/{town}, so they are not expanded.
   const landmarks = joinLandmarks(parish.nearbyLandmarks);
 
   if (parish.distanceFromBaseMiles === 0) {
@@ -103,6 +144,37 @@ function townServiceIntro(
 
   return [
     `We're based in ${homeTown}, about ${parish.distanceFromBaseMiles} miles from ${parish.name}, so it's a short run for us. If you're near ${landmarks} and need ${noun}, it's the same quick callout, and there's no minimum job size.`,
+  ];
+}
+
+/**
+ * The Tier 1–2 intro — a bespoke ~150-word block per town, the C1 content-depth
+ * fix. Every specific in here is a real field from data/parishes.ts (the
+ * landmarks, the road distance, the district and county), assembled the same way
+ * CP2's cherryPickerTownPage builds its intro: lead paragraph anchored on the
+ * service and the town's own landmarks, then a place paragraph that says where
+ * the town actually sits and what that means for a callout. The service noun
+ * varies the copy across the six services, and districtSentence varies it across
+ * the towns, so no two of the 114 pages read the same — and nothing here is spun
+ * padding: it is only ever things this file can back.
+ */
+function townServiceIntroExpanded(
+  content: ServicePageContent,
+  parish: Parish,
+): string[] {
+  const noun = content.localNoun;
+  const landmarks = joinLandmarks(parish.nearbyLandmarks);
+
+  if (parish.distanceFromBaseMiles === 0) {
+    return [
+      `${parish.name} is our home town — it's where we're based, so it doesn't get more local than ${noun} here. We're right in the middle of it, a few minutes from ${landmarks}, and there's no minimum job: one slipped tile or a single blocked downpipe is a perfectly good reason to pick up the phone, the kind of small work the bigger firms can't be bothered to turn out for.`,
+      `Being on the doorstep is the real difference. We can usually get out to look at a roof in ${parish.name} quickly, tell you honestly what it needs, and sort the small jobs before they turn into big ones — and from the streets around ${landmarks} to the estates on the edge of town, it's all a short run from the van, never a call-out dressed up as a special trip.`,
+    ];
+  }
+
+  return [
+    `Looking for ${noun} in ${parish.name}? We're based about ${parish.distanceFromBaseMiles} miles away in ${homeTown}, so it's a short, familiar run out to you, from the streets around ${landmarks} to anywhere else in ${parish.name}. There's no minimum job size: the small work the bigger outfits can't be bothered to turn out for is exactly what we do, ${noun} included.`,
+    `${districtSentence(parish)} So a job out here is a normal callout for us, not a special trip — tell us what the roof's doing, send a photo if it's easier, and we'll give you an honest steer on what it needs and what it's likely to cost before we're up the ladder.`,
   ];
 }
 

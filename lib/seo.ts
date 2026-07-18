@@ -53,9 +53,21 @@ export type PageMetadataInput = {
    *  root layout unless `absoluteTitle` is set. */
   title: string;
   description: string;
-  /** Site-relative path, e.g. "/about". Drives both the canonical and og:url;
-   *  metadataBase (set in the root layout) resolves it to an absolute URL. */
+  /** Site-relative path, e.g. "/about". Drives og:url, and the canonical too
+   *  unless `canonicalPath` overrides it; metadataBase (set in the root layout)
+   *  resolves it to an absolute URL. */
   path: string;
+  /**
+   * Override the canonical URL so it points somewhere OTHER than this page.
+   *
+   * Almost every page is self-canonical (canonical === path) and should leave
+   * this unset. The exception is a page we deliberately keep reachable and
+   * functional but do NOT want indexed in its own right — the Tier 3–4
+   * town-service pages, which are noindexed and point their canonical at the
+   * richer /areas/{town} page that should represent the town in search. og:url
+   * stays `path` (this page's real URL); only the canonical moves.
+   */
+  canonicalPath?: string;
   /** Full Open Graph / Twitter title. A social title often reads differently
    *  from the `<title>` (it isn't competing in a SERP), so it is overridable.
    *  Defaults to `${title} | Trusted Roof Repairs`. */
@@ -84,6 +96,7 @@ export function buildMetadata({
   title,
   description,
   path,
+  canonicalPath,
   ogTitle,
   ogDescription,
   images,
@@ -97,7 +110,7 @@ export function buildMetadata({
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: canonicalPath ?? path },
     openGraph: {
       type: "website",
       siteName,

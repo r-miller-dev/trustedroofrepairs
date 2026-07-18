@@ -69,6 +69,32 @@ export async function townServiceMetadata(
             : `About ${parish.distanceFromBaseMiles} miles from our ${homeTown} base.`
         } No job too small — call for a fast, free quote.`;
 
+  /**
+   * TIER 3–4: noindex + canonical to the town's /areas page (audit C1).
+   *
+   * These 12 towns × 6 services are the thin end of the town-service long tail —
+   * a ~93%-duplicate template variant of a service page. Rather than expand them
+   * (Tier 1–2's fix), we keep them fully reachable and functional but tell search
+   * engines not to index them in their own right: `index: false` drops them from
+   * results, `follow: true` keeps the crawler walking their cross-links, and the
+   * canonical points at /areas/{town} — the page that already carries
+   * proportionally more unique content and should represent the town in search.
+   * They are also removed from sitemap.ts, because listing a noindexed URL there
+   * is a contradictory signal. `dynamicParams` stays false and nothing is pulled
+   * from nav, so no 404s and no lost internal links — only the index instruction
+   * changes. Driven off `tier >= 3` so it tracks the same tier split as the
+   * expansion and the sitemap filter, from the one source in data/parishes.ts.
+   */
+  if (parish.tier >= 3) {
+    return buildMetadata({
+      title,
+      description,
+      path: href,
+      canonicalPath: `/areas/${parish.slug}`,
+      robots: { index: false, follow: true },
+    });
+  }
+
   return buildMetadata({ title, description, path: href });
 }
 
