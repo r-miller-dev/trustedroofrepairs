@@ -2090,3 +2090,16 @@ build:
   docs/stage-c2-c3-service-schema.md to match. H3 lands as its own small
   commit. GA4 bundle (.env.example/lib/analytics.ts/next.config.ts) gets read
   properly before proposing a commit grouping, not assumed.
+- **{{date}}** — All 5 items confirmed committed: C3 amend (5021ce4, folded
+  area-page @id fix into 92a0f37, doc updated to match — the NAP-consistency
+  bug is now genuinely fixed on the committed codebase, not just the working
+  tree), H3 (d02e49b), GA4 split correctly into two commits by actual concern
+  rather than by file (4c90e95: env var change; bbc26c9: security headers
+  alone, tagged Stage H2 to map back to the audit finding), PROJECT-REBUILD
+  (7e604c6, verbatim, no content edits), stage docs (cc8d2f8). Working tree
+  clean except docs/ACTION-PLAN.md and docs/FULL-AUDIT-REPORT.md (untracked,
+  correctly left alone as out of scope for these 5 items) — asked to commit
+  those too. **This closes the entire post-SEO-audit fix cycle.** A final
+  git status/git log check to see the clean end state directly (not another
+  summary) is a good first task for the next session, given how many rounds
+  of "reported done, actually uncommitted" this cycle went through.
