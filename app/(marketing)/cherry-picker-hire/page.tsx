@@ -3,6 +3,7 @@ import Link from "next/link";
 import { absoluteUrl, contact } from "@/lib/design-tokens";
 import { buildMetadata } from "@/lib/seo";
 import {
+  banksmanDayRate,
   bestFor,
   cherryPickerRates,
   operatorDayRate,
@@ -355,6 +356,18 @@ export default function CherryPickerHirePage() {
               <span>
                 <strong>Operator is £{operatorDayRate}/day</strong> and is
                 already included in the &ldquo;with operator&rdquo; column.
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="text-brand-700 mt-1 shrink-0">
+                <CheckIcon className="h-4 w-4" />
+              </span>
+              <span>
+                A banksman can be provided if your site needs one, for an
+                extra <strong>£{banksmanDayRate}/day</strong> — useful on
+                tighter sites or where traffic/pedestrian management is
+                needed. Let us know when you enquire and we&apos;ll confirm if
+                you need one.
               </span>
             </li>
             <li className="flex items-start gap-3">

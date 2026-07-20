@@ -60,6 +60,13 @@ export const cherryPickerRates: CherryPickerRate[] = [
 export const operatorDayRate = 200;
 
 /**
+ * Flat, per day, optional add-on — NOT included in `operatedDayRate` and not
+ * added to it by default. Only charged if the customer asks for one at
+ * enquiry. Client-specified.
+ */
+export const banksmanDayRate = 150;
+
+/**
  * What the day rate covers.
  *
  * Every line is something the client confirmed they supply. Nothing here implies
