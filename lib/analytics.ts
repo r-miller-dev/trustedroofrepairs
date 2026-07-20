@@ -14,8 +14,13 @@
  * is a single-page app, so `components/analytics/Analytics.tsx` re-sends
  * `page_view` and re-arms the scroll-depth flags on each client-side route
  * change. Without that the switch to Next would silently under-report both.
+ *
+ * The property ID lives in `NEXT_PUBLIC_GA4_ID` rather than being hardcoded (the
+ * real value is public — it ships in the client bundle — so it is committed in
+ * `.env.example`). When it is unset, `Analytics.tsx` renders no gtag scripts at
+ * all, which keeps Vercel preview deploys out of the production property.
  */
-export const GA4_ID = "G-WYY6T9CCRT";
+export const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID;
 
 declare global {
   interface Window {
