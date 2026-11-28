@@ -80,6 +80,7 @@ export default function GlobalError({
               >
                 Try again
               </button>
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- deliberate hard navigation: the root layout has crashed, so a client-side <Link> would stay inside the broken app tree; a full page load is the reliable escape. */}
               <a
                 href="/"
                 className="text-brand-700 border-brand-200 hover:bg-brand-50 ease-out-soft inline-flex items-center justify-center rounded-lg border px-6 py-3 text-lg font-semibold transition-colors duration-200"
