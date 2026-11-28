@@ -13,12 +13,24 @@ bottom of this file after each stage (§10 prompts) is completed and reviewed.
 - Trade category: Roofing — small-job specialist (gutter cleaning, slipped/broken
   tile repair, small leak repair, chimney/flashing repair, general roof health
   checks). Positioned deliberately against "big companies" who won't take small jobs.
-- Founding date: **TODO — real date needed from client before Prompt 3.** Do not
-  invent a "years established" figure.
+- Founding date: **CONFIRMED — April 2004.** As of the rebuild's launch window
+  (2026) this makes ~22 years of trading. This can now be used honestly in the
+  rebuild ("since 2004" / "20+ years" etc.) — it's real and confirmed, not
+  invented. Note the current LIVE site's "20+ Years Experience" claim (flagged
+  as unsubstantiated fabrication when we didn't have a founding date) turns out
+  to be numerically plausible now that we do — but that does NOT retroactively
+  clear the live-site issue, which is really about the fake Trustpilot badge
+  and the claim being asserted with zero substantiation at the time, not about
+  whether the number happens to check out. Still needs to come down from the
+  live site independent of this.
 - Phone: **+44 7486 534 895** (updated — old number was 07467 062511, superseded;
   also used for WhatsApp)
-- Email: **TODO — not present on current site, needed for Web3Forms notifications**
-- Physical base: Colne, Lancashire, BB8 — **exact address/postcode TODO**
+- Email: **CONFIRMED — info@trustedroofrepairs.uk (on-domain), live.** Web3Forms
+  signup in progress — Richard has signed up but is waiting on the
+  confirmation email from Web3Forms before the access key is available.
+- Physical base: **5, The Arcade, Colne, Lancashire, BB8 0HX.** Google Business
+  Profile listing needs updating to match (flagged by Richard as outstanding —
+  add to TODO).
 - Service radius: currently implied as Pendle borough; **client has confirmed
   expanding to Pendle + neighbouring Craven towns** (see Geography section below)
 
@@ -34,9 +46,14 @@ bottom of this file after each stage (§10 prompts) is completed and reviewed.
     practice to keep the same page slugs where sensible (`/gutters`, `/broken-tiles`,
     `/roof-leaks`, `/chimney-repairs`) so any organic traffic/backlinks that already
     exist aren't wasted — this is a courtesy, not a hard SEO requirement here.
-- Domain registrar / DNS host: **TODO**
-- Existing GSC property: **TODO — check if one exists even though we're not treating
-  this as a preservation migration; if one exists, verifying is still worth doing.**
+- Domain registrar / DNS host: **TODO — needed to answer this, Richard added a
+  DNS TXT record for GSC verification but the registrar/host itself wasn't
+  named**
+- Existing GSC property: **RESOLVED — fresh domain property created and
+  verified under Richard's own Google account** (verified via DNS TXT, per
+  the "for new builds" path this doc always called for — not a preservation
+  migration, so no need to hunt for a prior owner's property). Sitemap
+  submission held until the rebuild is actually live.
 - Canonical URL preference: **non-www** (`https://trustedroofrepairs.uk`) — matches
   the current live site's canonical tag.
 
@@ -176,10 +193,15 @@ into the root, `reference/` stays untouched as read-only source material):**
   doesn't execute JS.** Good independent justification for the rebuild.
 - `menu.html` is a stale, excluded, noindexed orphan (mismatched nav, wraps the
   company name in an `<h1>`) — ignore it, not part of the real site.
-- **Real GA4 property**: `G-WYY6T9CCRT` in `analytics-config.js`. The existing
-  `analytics.js` has genuinely useful event tracking (call/WhatsApp/email clicks,
-  form submits, 50%/90% scroll depth, a `generate_lead` event on the thank-you
-  page) — **port this logic into the rebuild rather than rewriting from scratch.**
+- **GA4 property in use on the live site**: `G-WYY6T9CCRT` in `analytics-config.js`.
+  The existing `analytics.js` has genuinely useful event tracking (call/WhatsApp/
+  email clicks, form submits, 50%/90% scroll depth, a `generate_lead` event on
+  the thank-you page) — **the event vocabulary/logic is worth porting into the
+  rebuild.** **However: this property sits on an account Richard doesn't
+  control** (confirmed later in the project) — so the rebuild needs a genuinely
+  new GA4 property created under Richard's own Google account, with the same
+  event logic pointed at the new measurement ID rather than reusing
+  G-WYY6T9CCRT. No historical data carries over; this is a fresh property.
 - **Contact form is currently Netlify Forms** (`data-netlify="true"`, honeypot,
   posts to `/thank-you.html`), not the Web3Forms the template plan assumed. This is
   a real swap, not a like-for-like migration — and the `generate_lead` GA4
@@ -631,10 +653,12 @@ message, dropdown for "which service do you need"). Submit client-side to Web3Fo
 Include the business phone number as a prominent click-to-call link and a WhatsApp
 link (+44 7486 534 895), and embed a Google Map of the Colne base.
 
-A business email exists in the old build script (info@trustedroofrepairscolne.co.uk,
-prepare-site.js:15) but it's on the old domain — confirm with me that it's still
-live and receiving mail before wiring it into Web3Forms notifications as the
-receiving address. Don't assume it's active just because it's in the code.
+The old build script (prepare-site.js:15) references info@trustedroofrepairscolne.co.uk
+on the old domain, but the confirmed receiving address going forward is
+**info@trustedroofrepairs.uk** (on-domain, matches the new-build canonical
+domain). Confirm with me that it's live and receiving mail before wiring it
+into Web3Forms notifications as the receiving address. Don't assume it's
+active just because it's specified here.
 
 Note: the old site used Netlify Forms with a generate_lead GA4 event firing on a
 dedicated /thank-you page. This is a real swap, not a like-for-like migration —
@@ -1086,44 +1110,77 @@ build:
 - [x] gallery-intake/ — **resolved: created, populated, and processed (386 images
       → 13 jobs, capped to 12/job); Cherry-Picker-Hire folder now also in progress
       via Prompt CP0**
-- [ ] Real founding date / "years established" figure — not yet provided
-- [x] Business email address — **resolved: info@trustedroofrepairscolne.co.uk
-      confirmed live (old domain, but receiving mail) — used as the Web3Forms
-      receiving address in Prompt 6 and RV1's key-registration instructions**
+- [x] Real founding date / "years established" figure — **resolved: April
+      2004, confirmed by Richard. ~22 years of trading as of the rebuild's
+      2026 launch window — usable honestly in copy now.**
+- [x] Business email address — **resolved: info@trustedroofrepairs.uk
+      (on-domain), confirmed live by Richard.**
 - [ ] Check whether trustedroofrepairscolne.co.uk (old domain, 4 variants listed in
       prepare-site.js's oldDomains array) has live redirects worth preserving —
       the current site itself was likely reached via a prior domain migration
       the current site itself was likely reached via a prior domain migration
-- [ ] Exact base address/postcode
+- [x] Exact base address/postcode — **resolved: 5, The Arcade, Colne,
+      Lancashire, BB8 0HX**
+- [ ] **NEW: Google Business Profile listing needs updating** — Richard
+      flagged the GBP address as out of date against the confirmed real
+      address above. Not a Claude Code task; Richard's own GBP account.
 - [x] Real logo file — **resolved: confirmed none exists, Prompt 2 designs one**
 - [ ] Favicon set — none exists, part of Prompt 2's logo work
 - [x] Hero photo (workman, blue hard hat) provenance — **resolved: it's stock,
       confirmed during Stage 3, background images not migrated (see the
       fake-Trustpilot-badge finding logged below)**
-- [ ] DNS registrar / GSC property check (light-touch, not migration-critical, but
-      still needed for go-live per §12)
-- [ ] **HARD PRE-DEPLOY REQUIREMENT — set NEXT_PUBLIC_GA4_ID=G-WYY6T9CCRT in
-      Vercel's production environment.** GA4 ID moved from hardcoded to
-      env-var-gated (correct fix — prevents preview/dev deploys polluting the
-      real GA4 property), but this makes it opt-in: if this var isn't set at
-      deploy time, Analytics.tsx returns null and production analytics goes
-      dark with NO error, just silently missing data. Do not deploy without
-      setting this. Not a code task — a manual Vercel dashboard step for
-      Richard when connecting the project.
+- [ ] **NEW: Deploy infrastructure not yet created** — the working repo has
+      been local + committed throughout (this is what every commit hash in
+      this log refers to), but per Richard: no private GitHub repo and no
+      Vercel project exist yet for this site. Needed before any real deploy:
+      (1) create a new private GitHub repo, (2) push this local repo to it,
+      (3) create a new Vercel project connected to that repo, (4) set
+      NEXT_PUBLIC_GA4_ID (see hard pre-deploy requirement above) and
+      NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY in Vercel's production environment
+      once available. Richard's own accounts — not a Claude Code task, though
+      Claude Code can prep the repo (README, .gitignore checks) beforehand
+      per Prompt 8's existing scope.
+- [x] GSC property — **resolved: fresh domain property created and verified
+      under Richard's own Google account (DNS TXT verification). Sitemap
+      submission deliberately held until the rebuild is actually live.**
+- [ ] Domain registrar / DNS host — still not named. Richard added the GSC
+      verification TXT record somewhere, but which registrar/DNS host wasn't
+      confirmed. Light-touch, not migration-critical, but still worth
+      nailing down for go-live per §12.
+- [x] **New GA4 property created under Richard's own account — resolved:
+      Measurement ID G-MH69L5C2CR.** Replaces G-WYY6T9CCRT everywhere in
+      code. Event vocabulary/logic unchanged, only the destination ID
+      changes. No historical data carries over (fresh property).
+- [ ] **NEXT ACTION for Claude Code: swap NEXT_PUBLIC_GA4_ID's value from
+      G-WYY6T9CCRT to G-MH69L5C2CR** in .env.example (and Richard's own
+      .env.local). Prompt to follow in chat.
+- [ ] **HARD PRE-DEPLOY REQUIREMENT — set NEXT_PUBLIC_GA4_ID=G-MH69L5C2CR in
+      Vercel's production environment.** GA4 ID is env-var-gated (correct
+      fix — prevents preview/dev deploys polluting the real GA4 property),
+      but this makes it opt-in: if this var isn't set at deploy time,
+      Analytics.tsx returns null and production analytics goes dark with NO
+      error, just silently missing data. Do not deploy without setting this.
+      Not a code task — a manual Vercel dashboard step for Richard when
+      connecting the project.
 - [x] Real reviews — **fully resolved and verified live: 8 genuine 5-star
       reviews replacing all 3 invented testimonials, confirmed across
       homepage/reviews/area pages, AggregateRating JSON-LD in place**
 - [x] Geography table — **resolved: final list confirmed (Pendle + Craven + West
       Yorkshire border + Clitheroe/Preston Tier 2/3 + Blackpool Tier 4), ready for
       Prompt 5**
-- [ ] **Web3Forms access key — action needed from Richard, not Claude Code**:
-      sign up at web3forms.com using info@trustedroofrepairscolne.co.uk (already
-      confirmed live), generate the key, add to .env.local as
-      NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY. Form validates and shows a call/WhatsApp
-      fallback until this is set, doesn't fail silently
-- [ ] Verify GA4 DebugView once the Web3Forms key is set — submit one real test
-      lead through /contact and confirm form_submit then generate_lead both land
-      on property G-WYY6T9CCRT before treating the form as done
+- [x] **Web3Forms access key — resolved: signed up under info@trustedroofrepairs.uk,
+      key generated and added to .env.local as NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY.**
+- [x] GA4 tag installation — **resolved: Google's own "Test your website"
+      tool confirmed the tag is correctly detected on trustedroofrepairs.uk,
+      property G-MH69L5C2CR.**
+- [x] Web3Forms half of the lead chain — **resolved: real test submission
+      via /contact confirmed received in the Web3Forms dashboard AND the
+      notification email landed correctly in info@trustedroofrepairs.uk
+      with all fields intact (name, phone, postcode, service type).**
+- [x] GA4 half of the lead chain — **resolved: DebugView confirmed the full
+      sequence fired correctly on a real test submission — form_start →
+      form_submit → page_view (/thank-you) → generate_lead →
+      lead_submitted_confirmation, all in the right order.**
 - [ ] Rewrite `_redirects` for the new clean-URL `/areas/[slug]` scheme (old site
       used `.html` extensions and `/locations/<town>.html`)
 - [ ] **Urgent, independent of this rebuild**: get the fabricated Trustpilot badge
@@ -2103,3 +2160,173 @@ build:
   git status/git log check to see the clean end state directly (not another
   summary) is a good first task for the next session, given how many rounds
   of "reported done, actually uncommitted" this cycle went through.
+- **{{date}}** — PROJECT-REBUILD verified clean and committed as `915728e`,
+  confirmed against actual `git status` output (working tree fully clean,
+  nothing modified/untracked) — closes the post-audit cycle for real.
+  **Business email corrected**: info@trustedroofrepairs.uk (on-domain)
+  replaces info@trustedroofrepairscolne.co.uk (old domain) as the confirmed
+  address going forward, updated in Prompt 6 and the Web3Forms-signup TODO.
+  **Reopened, not carried over as resolved**: unlike the old address, the new
+  one's live/receiving-mail status hasn't been confirmed yet — needs
+  confirmation from Richard before Web3Forms signup or any notification
+  wiring uses it.
+- **{{date}}** — Four long-open discovery TODOs resolved by Richard in one
+  batch: **founding date confirmed as April 2004** (~22 years trading as of
+  this rebuild's 2026 launch — now usable honestly in copy; note this doesn't
+  retroactively excuse the live site's unsubstantiated "20+ Years" claim,
+  which was asserted with zero backing at the time and is bundled with a
+  fabricated Trustpilot badge regardless of whether the number itself checks
+  out); **exact address confirmed as 5, The Arcade, Colne, Lancashire, BB8
+  0HX** (Richard flagged the Google Business Profile listing as needing an
+  update to match — added as a new TODO, his own account, not a Claude Code
+  task); **info@trustedroofrepairs.uk confirmed live** — Web3Forms signup
+  in progress, waiting on Web3Forms' own confirmation email before the
+  access key is available.
+  **New item surfaced, not previously tracked explicitly**: no private
+  GitHub repo or Vercel project exists yet for this site — the repo has been
+  local + committed throughout (every commit hash in this log), but pushing
+  to a remote and connecting Vercel hasn't happened. Added as its own TODO;
+  was always implicitly Prompt 8/deploy scope but worth tracking explicitly
+  now that launch is getting closer.
+- **{{date}}** — Web3Forms access key done: signed up under
+  info@trustedroofrepairs.uk, key generated and added to .env.local. This
+  unblocks the GA4 DebugView verification step (submit one real test lead,
+  confirm form_submit then generate_lead land on G-WYY6T9CCRT) — sent to
+  Claude Code next.
+- **{{date}}** — Claude Code confirmed no browser automation available in
+  this session (no Playwright, no GA4/Gmail connector authorized) — the
+  DebugView watch and inbox check genuinely need a human at a browser, not
+  something to route around with curl/API calls. **Decided: defer the GA4
+  DebugView test until the site is actually live**, rather than testing
+  locally now. TODO updated to reflect this explicitly.
+- **{{date}}** — **Important correction**: Richard confirmed G-WYY6T9CCRT (the
+  property this whole rebuild has been porting event logic onto) sits on a
+  Google account he doesn't control — not previously known. This changes the
+  plan: a genuinely new GA4 property needs creating under Richard's own
+  account, with the event vocabulary/logic (unchanged, still worth keeping)
+  pointed at a new Measurement ID instead. No historical GA4 data carries
+  over — fresh property, fresh data from launch. Added as a new TODO ahead
+  of the hard pre-deploy GA4 requirement, which itself updated to reference
+  "the new property" rather than hardcoding G-WYY6T9CCRT. Walkthrough for
+  creating the account/property/data stream to follow in chat.
+- **{{date}}** — New GA4 property created under Richard's own account:
+  **Measurement ID G-MH69L5C2CR**, replacing G-WYY6T9CCRT everywhere in code.
+  Sent to Claude Code to swap into .env.example/.env.local. This is the ID
+  to use for the deferred post-launch DebugView test and the hard pre-deploy
+  Vercel env var requirement.
+- **{{date}}** — GA4 ID swap verified: committed as 02964fc, confirmed via
+  clean rebuild grep (zero hits for old ID, new ID present in build output),
+  no hardcoded reference in application code (lib/analytics.ts correctly
+  reads process.env.NEXT_PUBLIC_GA4_ID). **Real issue caught along the way**:
+  .env.example had a real Web3Forms access key filled in instead of a
+  placeholder — real secrets in .env.example get baked permanently into git
+  history the moment they're committed, unlike .env.local which is
+  gitignored. Sent to Claude Code to fix (placeholder in .env.example, real
+  key moved to .env.local, confirm .env.local actually gitignored) before
+  anything else gets committed to this repo — not yet confirmed done.
+- **{{date}}** — GSC set up: fresh domain property for trustedroofrepairs.uk
+  created and **verified** (DNS TXT method) under Richard's own Google
+  account — correctly following this doc's "new build" path rather than
+  hunting for a pre-existing property. Sitemap submission deliberately held
+  until the rebuild is actually live rather than submitted against the old
+  site. Domain registrar/DNS host itself still not named — open TODO since
+  §0, unresolved by this.
+- **{{date}}** — **Site is genuinely live.** GitHub repo created and pushed,
+  Vercel project created and connected, env vars set (NEXT_PUBLIC_GA4_ID,
+  NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY), domain added with correct config
+  (apex trustedroofrepairs.uk on Production, www → apex via 308 redirect,
+  "redirect apex to www" deliberately left unchecked to preserve the
+  non-www canonical decision). whatsmydns.net confirmed global A-record
+  propagation fully converged on Vercel's IP (216.150.1.1, verified via
+  WHOIS as a genuine Vercel allocation) — not mid-propagation, fully done.
+  Some devices (Richard's usual phone, desktop via VPN) still showed the
+  old site briefly — confirmed as local resolver/VPN DNS caching, not a
+  real config problem, since a second phone on a fresh network path loaded
+  the new site correctly immediately. Vercel's "payment failed" account
+  warning was flagged during setup — confirm resolved before treating
+  deploy as stable long-term.
+- **{{date}}** — **Root cause of the lingering old-site sightings actually
+  pinned down, refining the previous entry.** Richard's home WiFi kept
+  serving the old Netlify site, and separately GA4 reported "tag not
+  detected" — traced properly rather than assumed. Claude Code's own
+  `curl`/`dig` (run on Richard's dev machine, same network) also returned
+  the OLD site's IP, which looked like a contradiction against the global
+  propagation check. Resolved by comparing a DNS-over-HTTPS query direct to
+  Cloudflare (bypasses local/ISP resolvers entirely) against a normal
+  system-level curl on the same machine: DoH correctly returned Vercel's IP
+  (216.150.1.1), while the system resolver returned a different IP
+  (63.176.8.218, ownership not conclusively identified). **Conclusion:
+  Richard's home network (router or ISP resolver) is intercepting/serving a
+  stale answer for this specific domain — not a Vercel, DNS-record, or
+  deploy problem.** The GA4 "tag not detected" result was Richard
+  inadvertently testing against the old Netlify site his own network kept
+  serving him, not a real tracking gap. Fix: change DNS on the router
+  itself (not just one device) to 1.1.1.1/8.8.8.8 and reboot it. GA4
+  DebugView re-test still pending, should be retried once this is fixed.
+- **{{date}}** — **Correction to the above**: GA4's own "Test your website"
+  tool subsequently still reported "tag wasn't detected" even after the
+  router-DNS fix — this couldn't be explained by Richard's local network,
+  since Google's tester runs from Google's own infrastructure, not through
+  Richard's router. Verified independently via a direct fetch of
+  https://trustedroofrepairs.uk from outside Richard's network: confirmed
+  the correct rebuild is genuinely live externally (real reviews, new nav,
+  Cherry Picker/Velux services all present) — but that fetch method strips
+  `<script>` tags, so it couldn't directly confirm the gtag script's
+  presence. Suspected cause raised: NEXT_PUBLIC_GA4_ID possibly not set (or
+  not yet redeployed) in Vercel's Production environment — this doc's own
+  hard-pre-deploy-requirement risk materializing. **Resolved**: Google's
+  "Test your website" tool subsequently confirmed "Your Google tag was
+  correctly detected on your website" — exact fix not confirmed in detail
+  (could be the env var being set/redeployed, or simply Google's tester
+  catching up). GA4 tag installation now genuinely confirmed working.
+  Still open: the specific form_submit → generate_lead lead-flow DebugView
+  test, which confirms tag installation but not the full event chain.
+- **{{date}}** — Post-launch content update: added an optional banksman day
+  rate (£150, separate from and not included in the £200 operator rate —
+  Richard confirmed he usually brings one when operating the machines, and
+  wanted it offered as a priced extra, not folded into the base rate) to
+  cherry-picker-hire pricing. **Real finding**: the main /cherry-picker-hire
+  page and the 31 /cherry-picker-hire/[town] pages don't share JSX (only a
+  shared data file for the numeric constants), so this needed edits in
+  three places — data/cherry-picker-hire.ts (new banksmanDayRate constant),
+  the main page's bullet list, and cherryPickerTownPage.tsx's separate
+  teaser bullet list. Verified rendering correctly on the main page plus
+  3 sample town pages (colne, nelson, barnoldswick), not just diffed.
+  Confirmed via grep no other pricing references (FAQ, JSON-LD/schema, area
+  pages) needed updating — the AggregateOffer/Service schema only carries
+  the published day-rate range, not operator/banksman figures. Sent to
+  commit and push; will auto-redeploy on Vercel from master.
+- **{{date}}** — Push required manual auth from Richard's own terminal
+  (Claude Code's sandbox has no stored GitHub credentials — expected, not a
+  bug). Pushed successfully, commit f560655. Vercel dashboard confirms this
+  deployment as Ready + Production, ~3h old. **Not independently verified
+  by Claude (chat)** — repeated web_fetch checks of the live page kept
+  returning the exact same old deployment hash (dpl_5iWmFDRfkVp21zeCPgnLF6NtBtFs),
+  which given the Ready/Production status in Vercel looks like a fetch-tool
+  caching issue on Claude's end (a recurring pattern with this tool) rather
+  than a real deploy problem. **Richard has visually confirmed the live
+  site looks correct** — treating this as done on that basis. Formal
+  re-check with a fresh fetch deferred until the rest of the TODO list is
+  worked through. Separately, Vercel's "payment failed" warning is still
+  outstanding — Richard is waiting on an incoming payment to clear before
+  he can pay Vercel. Flagged: if Vercel actually suspends the account before
+  that clears, the live site would go down — worth watching the timeline.
+- **{{date}}** — Real test lead submitted through the live /contact form —
+  confirmed end to end on the Web3Forms side: visible in the Web3Forms
+  dashboard submissions list, and the notification email landed correctly
+  in info@trustedroofrepairs.uk with all fields intact (name, phone,
+  postcode, service type). This confirms the email delivery half of the
+  lead chain genuinely works on the live site, not just in dev. GA4 side
+  (form_submit/generate_lead actually firing) not yet separately confirmed
+  — worth checking Realtime/DebugView for this same submission or a fresh
+  one while it's easy to test.
+- **{{date}}** — **GA4 lead-flow fully confirmed, the last real technical
+  unknown on analytics closed.** With GA Debugger extension active and
+  DebugView open live, a fresh test submission through /contact showed the
+  complete event sequence firing correctly and in order: form_start →
+  form_submit (3:33:06) → page_view for /thank-you → generate_lead →
+  lead_submitted_confirmation. Both halves of the lead pipeline (Web3Forms
+  email delivery and GA4 event tracking) are now independently verified
+  working on the live production site, not assumed from code review or dev
+  testing. This closes the entire post-launch analytics verification
+  thread that started with the GA4 account-ownership discovery.
